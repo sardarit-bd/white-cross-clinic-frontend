@@ -39,7 +39,7 @@ const articles = [
 
 export default function ArticlesPreviewSection() {
   return (
-    <section className="py-20 bg-[var(--bgLight)]">
+    <section className="py-20 bg-(--bgLight)">
       <div className="container mx-auto px-6 md:px-12">
         {/* Header */}
         <motion.div
@@ -48,7 +48,7 @@ export default function ArticlesPreviewSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-[var(--textDark)]">
+          <h2 className="text-3xl md:text-4xl font-bold text-(--textDark)">
             Latest Medical Articles
           </h2>
           <div className="w-16 h-[3px] mx-auto mt-3 bg-[var(--brandAccent)] rounded-full" />

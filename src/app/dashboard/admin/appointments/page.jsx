@@ -3,28 +3,32 @@
 import { useState } from "react";
 import {
   Calendar,
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
   Clock,
   MapPin,
-  User,
   Search,
-  Filter,
-  Plus,
   Video,
   Phone,
-  MoreVertical,
-  Edit,
-  Trash2,
-  Download,
+  X,
+  ClipboardList,
 } from "lucide-react";
 import { useDoctorAppointment } from "@/hooks/useDoctorAppointment";
 import dayjs from "dayjs";
+
+const statusFilters = ["All", "Confirmed", "Pending"];
+
+const card =
+  "rounded-xl border border-[var(--borderSoft)] bg-white shadow-[var(--shadowSoft)]";
 
 export default function MyAppointments() {
   // const { data: appointment } = useDoctorAppointmentByPatient()
   const { deleteAppointment, allDoctorAppointment: appointment } =
     useDoctorAppointment();
-  console.log(appointment);
   const [filterDate, setFilterDate] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const appointments = appointment?.map((app) => {
     return {
@@ -45,14 +49,70 @@ export default function MyAppointments() {
     };
   });
 
-  // Filter appointments based on active tab and search
-  const filteredAppointments = filterDate
+  // Filter appointments based on date, status and search
+  const dateFiltered = filterDate
     ? appointments?.filter(
         (app) =>
           app.date &&
           new Date(app.date).toISOString().split("T")[0] === filterDate,
       )
     : appointments;
+
+  const filteredAppointments = (dateFiltered || []).filter((app) => {
+    const matchesStatus =
+      statusFilter === "All" ||
+      (statusFilter === "Confirmed" ? app.confirmed : !app.confirmed);
+    const query = searchText.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      `${app.patientName || ""} ${app.doctorName || ""} ${app.specialty || ""}`
+        .toLowerCase()
+        .includes(query);
+    return matchesStatus && matchesSearch;
+  });
+
+  // Summary numbers (based on all appointments, not the current filter)
+  const totalCount = appointments?.length || 0;
+  const confirmedCount = appointments?.filter((a) => a.confirmed).length || 0;
+  const pendingCount = totalCount - confirmedCount;
+  const todayCount =
+    appointments?.filter((a) => a.date && dayjs(a.date).isSame(dayjs(), "day"))
+      .length || 0;
+
+  const summary = [
+    {
+      title: "Total Appointments",
+      value: totalCount,
+      color: "var(--brandColor)",
+      icon: CalendarDays,
+    },
+    {
+      title: "Confirmed",
+      value: confirmedCount,
+      color: "var(--brandAccent)",
+      icon: CalendarCheck,
+    },
+    {
+      title: "Pending",
+      value: pendingCount,
+      color: "#f59e0b",
+      icon: CalendarClock,
+    },
+    {
+      title: "Today",
+      value: todayCount,
+      color: "var(--brandColorDark)",
+      icon: Calendar,
+    },
+  ];
+
+  const hasActiveFilters = filterDate || searchText || statusFilter !== "All";
+
+  const clearFilters = () => {
+    setFilterDate("");
+    setSearchText("");
+    setStatusFilter("All");
+  };
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -76,119 +136,236 @@ export default function MyAppointments() {
       case "Phone Call":
         return <Phone size={16} className="text-green-600" />;
       default:
-        return <MapPin size={16} className="text-[var(--brandColor)]" />;
+        return <MapPin size={16} className="text-(--brandColor)" />;
     }
   };
 
   const cancelAppointment = async (id) => {
     const res = await deleteAppointment.mutateAsync(id);
   };
+
   return (
-    <div className="p-6">
-      <div className="container mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[var(--textDark)] mb-2">
-            All Appointments
-          </h1>
-          <p className="text-[var(--textLight)]">
-            Manage and track all medical appointments
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-(--textDark)">
+          All Appointments
+        </h1>
+        <p className="text-sm text-(--textLight)">
+          Manage and track all medical appointments
+        </p>
+      </div>
 
-        {/* Date Filter */}
-        <div className="mb-4">
-          <input
-            type="date"
-            value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[var(--brandColor)] focus:border-transparent transition-all"
-          />
-        </div>
-
-        {/* Appointments List */}
-        <div className="space-y-4">
-          {filteredAppointments?.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-[var(--shadowCard)] p-12 text-center">
-              <Calendar
-                className="mx-auto text-[var(--textMuted)] mb-4"
-                size={48}
-              />
-              <h3 className="text-lg font-semibold text-[var(--textDark)] mb-2">
-                No appointments found
-              </h3>
-            </div>
-          ) : (
-            filteredAppointments?.map((appointment) => (
+      {/* Summary */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {summary.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.title}
+              className="flex items-center gap-4 rounded-2xl border border-(--borderSoft) bg-white p-4 shadow-(--shadowSoft)"
+            >
               <div
-                key={appointment.id}
-                className="bg-white rounded-xl shadow-[var(--shadowCard)] p-6 hover:shadow-[var(--shadowHover)] transition-shadow"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white"
+                style={{ background: item.color }}
               >
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  {/* Left Section - Doctor Info */}
-                  <div className="flex items-start gap-4 flex-1">
-                    <div className="w-12 h-12 bg-[var(--brandColorLight)] rounded-full flex items-center justify-center">
-                      <User className="text-[var(--brandColor)]" size={24} />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-[var(--textDark)]">
-                          {appointment.patientName}
-                        </h3>
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium border`}
-                        >
-                          {appointment.confirmed ? "Confirmed" : "Pending"}
-                        </span>
-                      </div>
-                      <p className="text-[var(--textLight)] mb-2">
-                        {appointment.specialty} - {appointment.doctorName}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm text-[var(--textLight)]">
-                        <div className="flex items-center gap-1">
-                          <Calendar size={14} />
+                <Icon size={20} />
+              </div>
+              <div>
+                <p className="text-xs text-(--textLight)">{item.title}</p>
+                <p className="text-2xl font-extrabold text-(--textDark)">
+                  {item.value}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Toolbar: search + status + date */}
+      <section className={`${card} p-4`}>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-sm">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-(--textMuted)"
+            />
+            <input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search patient, doctor or specialty…"
+              className="w-full rounded-lg border border-(--borderLight) bg-(--bgLight) py-2 pl-9 pr-3 text-sm outline-none focus:border-(--brandColor)"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap gap-2">
+              {statusFilters.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setStatusFilter(f)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    statusFilter === f
+                      ? "border-(--brandColor) bg-(--brandColor) text-white"
+                      : "border-(--borderLight) text-(--textMedium) hover:bg-(--brandColorLight)"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="date"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="rounded-lg border border-(--borderLight) bg-(--bgLight) px-3 py-2 text-sm outline-none focus:border-(--brandColor)"
+            />
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="flex items-center gap-1 rounded-lg border border-[var(--borderLight)] px-3 py-2 text-xs font-medium text-[var(--textMedium)] transition-colors hover:border-[var(--brandRed)] hover:text-[var(--brandRed)]"
+              >
+                <X size={14} />
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Appointments table */}
+      <section className={`${card} p-5`}>
+        {filteredAppointments.length === 0 ? (
+          <div className="py-12 text-center">
+            <Calendar
+              className="mx-auto mb-4 text-[var(--textMuted)]"
+              size={48}
+            />
+            <h3 className="mb-1 text-lg font-semibold text-[var(--textDark)]">
+              No appointments found
+            </h3>
+            <p className="text-sm text-[var(--textLight)]">
+              {hasActiveFilters
+                ? "Try changing or clearing your filters."
+                : "New appointments will appear here."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                    <th className="py-3 pr-4 font-medium">Patient</th>
+                    <th className="py-3 pr-4 font-medium">Doctor</th>
+                    <th className="py-3 pr-4 font-medium">Date &amp; Time</th>
+                    <th className="py-3 pr-4 font-medium">Type</th>
+                    <th className="py-3 pr-4 font-medium">Status</th>
+                    <th className="py-3 font-medium">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAppointments.map((appointment) => (
+                    <tr
+                      key={appointment.id}
+                      className="border-b border-[var(--borderLight)] align-top transition-colors last:border-0 hover:bg-[var(--brandColorLight)]"
+                    >
+                      <td className="py-4 pr-4">
+                        <div className="flex items-center gap-3">
+                          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--brandColorLight)] text-sm font-semibold text-[var(--brandColor)]">
+                            {(appointment.patientName || "?")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+                          <p className="font-medium text-[var(--textDark)]">
+                            {appointment.patientName}
+                          </p>
+                        </div>
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        <p className="font-medium text-[var(--textDark)]">
+                          {appointment.doctorName}
+                        </p>
+                        <p className="text-xs text-[var(--textLight)]">
+                          {appointment.specialty}
+                        </p>
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        <div className="flex items-center gap-1.5 text-[var(--textDark)]">
+                          <Calendar
+                            size={14}
+                            className="text-[var(--textLight)]"
+                          />
                           <span>
                             {appointment.day} -{" "}
                             {appointment?.date
                               ? dayjs(appointment?.date).format("YYYY-MM-DD")
-                              : dayjs(new Date.now()).format("YYYY-MM-DD")}
+                              : dayjs().format("YYYY-MM-DD")}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--textLight)]">
                           <Clock size={14} />
                           <span>
                             {appointment.from} - ({appointment.to})
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          {getTypeIcon(appointment.type)}
-                          <span>{appointment.type}</span>
-                        </div>
-                      </div>
-                      {appointment.location && (
-                        <div className="flex items-center gap-1 mt-2 text-sm text-[var(--textLight)]">
-                          <MapPin size={14} />
-                          <span>{appointment.location}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                      </td>
 
-                {/* Reason */}
-                <div className="mt-4 pt-4 border-t border-[var(--borderLight)]">
-                  <p className="text-sm text-[var(--textLight)]">
-                    <span className="font-medium text-[var(--textDark)]">
-                      Additional Notes:
-                    </span>{" "}
-                    {appointment.notes}
-                  </p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+                      <td className="py-4 pr-4">
+                        <div
+                          className="flex items-center gap-1.5 text-[var(--textMedium)]"
+                          title={appointment.location}
+                        >
+                          {getTypeIcon(appointment.type)}
+                          <span className="whitespace-nowrap">
+                            {appointment.type}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        <span
+                          className={`whitespace-nowrap rounded-full border px-2 py-1 text-xs font-medium ${getStatusColor(
+                            appointment.confirmed ? "confirmed" : "pending",
+                          )}`}
+                        >
+                          {appointment.confirmed ? "Confirmed" : "Pending"}
+                        </span>
+                      </td>
+
+                      <td className="max-w-xs py-4">
+                        {appointment.notes ? (
+                          <p
+                            className="line-clamp-2 text-[var(--textLight)]"
+                            title={appointment.notes}
+                          >
+                            {appointment.notes}
+                          </p>
+                        ) : (
+                          <span className="flex items-center gap-1 text-[var(--textMuted)]">
+                            <ClipboardList size={14} />
+                            No notes
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="mt-4 text-xs text-[var(--textLight)]">
+              Showing {filteredAppointments.length} of {totalCount} appointments
+            </p>
+          </>
+        )}
+      </section>
     </div>
   );
 }

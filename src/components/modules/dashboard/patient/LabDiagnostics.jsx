@@ -20,26 +20,30 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
       ...formData,
       id: Date.now(),
       reportId: `LAB-${Date.now()}`,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
     onUpdate([...labResults, newResult]);
     setShowForm(false);
-    setFormData({ 
-      testName: "", 
-      testDate: "", 
-      category: "", 
-      result: "", 
-      normalRange: "", 
+    setFormData({
+      testName: "",
+      testDate: "",
+      category: "",
+      result: "",
+      normalRange: "",
       status: "Normal",
     });
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Normal": return "bg-green-100 text-green-600";
-      case "Abnormal": return "bg-yellow-100 text-yellow-600";
-      case "Critical": return "bg-red-100 text-red-600";
-      default: return "bg-gray-100 text-gray-600";
+      case "Normal":
+        return "bg-green-100 text-green-600";
+      case "Abnormal":
+        return "bg-yellow-100 text-yellow-600";
+      case "Critical":
+        return "bg-red-100 text-red-600";
+      default:
+        return "bg-gray-100 text-gray-600";
     }
   };
 
@@ -166,9 +170,9 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
   // Download PDF function
   const downloadLabReport = (test) => {
     const content = generateLabReportPDF(test);
-    const blob = new Blob([content], { type: 'text/html' });
+    const blob = new Blob([content], { type: "text/html" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `${test.testName}_${test.testDate}.html`;
     document.body.appendChild(a);
@@ -180,7 +184,7 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
   // Show PDF in new tab
   const showPDF = (test) => {
     const content = generateLabReportPDF(test);
-    const newWindow = window.open('', '_blank');
+    const newWindow = window.open("", "_blank");
     newWindow.document.write(content);
     newWindow.document.close();
   };
@@ -209,25 +213,33 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
               type="text"
               placeholder="Test Name"
               value={formData.testName}
-              onChange={(e) => setFormData({...formData, testName: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, testName: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="date"
               value={formData.testDate}
-              onChange={(e) => setFormData({...formData, testDate: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, testDate: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="text"
               placeholder="Category"
               value={formData.category}
-              onChange={(e) => setFormData({...formData, category: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, category: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <select
               value={formData.status}
-              onChange={(e) => setFormData({...formData, status: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, status: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             >
               <option value="Normal">Normal</option>
@@ -238,14 +250,18 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
               type="text"
               placeholder="Result"
               value={formData.result}
-              onChange={(e) => setFormData({...formData, result: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, result: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="text"
               placeholder="Normal Range"
               value={formData.normalRange}
-              onChange={(e) => setFormData({...formData, normalRange: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, normalRange: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
           </div>
@@ -275,8 +291,8 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
           </div>
         ) : (
           labResults.map((test) => (
-            <div 
-              key={test.id} 
+            <div
+              key={test.id}
               className="border border-[var(--borderLight)] rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-center justify-between">
@@ -290,22 +306,24 @@ export default function LabDiagnostics({ labResults, onUpdate }) {
                       <Calendar size={14} />
                       <span>{test.testDate}</span>
                       <span>•</span>
-                      <span className={`px-2 py-1 rounded text-xs ${getStatusColor(test.status)}`}>
+                      <span
+                        className={`px-2 py-1 rounded text-xs ${getStatusColor(test.status)}`}
+                      >
                         {test.status}
                       </span>
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="flex gap-2">
-                  <button 
+                  <button
                     onClick={() => showPDF(test)}
                     className="flex items-center gap-1 text-blue-600 hover:text-blue-800 p-2 hover:bg-blue-50 rounded-lg transition-colors"
                     title="View PDF"
                   >
                     <Eye size={18} />
                   </button>
-                  <button 
+                  <button
                     onClick={() => downloadLabReport(test)}
                     className="flex items-center gap-1 text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded-lg transition-colors"
                     title="Download PDF"

@@ -1,16 +1,42 @@
 'use client'
 
-import { DashboardSidebar } from "@/components/modules/dashboard/DashboardSidebar"
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { isPathAllowed } from "@/lib/demoAuth";
+import { DashboardSidebar } from "@/components/modules/dashboard/DashboardSidebar";
+import { DashboardHeader } from "@/components/modules/dashboard/DashboardHeader";
 
-export default function DashboardLayout({
-  children,
-}) {
+export default function DashboardLayout({ children }) {
+  const { user, loading } = useAuth();
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (!isPathAllowed(user.role, pathname)) {
+      router.replace("/dashboard");
+    }
+  }, [user, loading, pathname, router]);
+
+  if (loading || !user || !isPathAllowed(user.role, pathname)) return null;
+
   return (
-    <div className="flex min-h-screen flex-col space-y-6">
-      <div className="grid flex-1 gap-12 md:grid-cols-[200px_1fr]">
-        <DashboardSidebar />
-        <main className="flex w-full flex-1 flex-col overflow-hidden container mx-auto px-4 p-6 md:p-12">{children}</main>
+    <div
+      data-role={user?.role}
+      className="flex min-h-screen bg-[var(--page-bg,var(--bgLight))]"
+    >
+      <DashboardSidebar open={open} onClose={() => setOpen(false)} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <DashboardHeader onMenuClick={() => setOpen(true)} />
+        <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>
-  )
+  );
 }

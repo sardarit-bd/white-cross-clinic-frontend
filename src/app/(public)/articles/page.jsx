@@ -30,36 +30,36 @@ const categories = [
 
 export default function ArticlesPage() {
   const [filtered, setFiltered] = useState(null);
-  const { categories: cats, catLoading } = useCategory()
-  const categories = cats.map(category => {
+  const { categories: cats, catLoading } = useCategory();
+  const categories = cats.map((category) => {
     return {
       slug: category.slug,
       name: category.name,
       description: category.description,
-      image: category.thumbnail
-    }
-  })
+      image: category.thumbnail,
+    };
+  });
 
-useEffect(() => {
-  if(categories.length > 0 && !filtered){
-    setFiltered(categories)
-  }
-}, [categories])
+  useEffect(() => {
+    if (categories.length > 0 && !filtered) {
+      setFiltered(categories);
+    }
+  }, [categories]);
 
   const handleSearch = (query) => {
     if (!query.trim()) return setFiltered(categories);
     const results = categories?.filter(
       (cat) =>
         cat?.name?.toLowerCase().includes(query) ||
-        cat?.description?.toLowerCase()?.includes(query)
+        cat?.description?.toLowerCase()?.includes(query),
     );
     setFiltered(results);
   };
-if(!filtered){
-  return <h2>Data is not found!</h2>
-}
+  if (!filtered) {
+    return <h2>Data is not found!</h2>;
+  }
   return (
-    <section className="py-20 pt-48 bg-[var(--bgLight)]">
+    <section className="py-20 pt-48 bg-(--bgLight)">
       <div className="container mx-auto px-6 md:px-12">
         {/* Header */}
         <div className="text-center mb-8">
@@ -67,7 +67,7 @@ if(!filtered){
             initial={{ opacity: 0, y: -15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="text-3xl md:text-5xl font-bold text-[var(--textDark)]"
+            className="text-3xl md:text-5xl font-bold text-(--textDark)"
           >
             Medical Knowledge Hub
           </motion.h1>

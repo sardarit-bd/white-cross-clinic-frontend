@@ -6,35 +6,45 @@ export default function PDFViewerModal({ files, index, onClose, onPrev, onNext }
   const file = files[index];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl w-full max-w-4xl h-[90vh] shadow-xl relative flex flex-col">
-        
+    <div className="animate-fadeIn fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="animate-slideUp relative flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-[var(--shadowStrong)]">
+
         {/* Header */}
-        <div className="flex justify-between items-center px-4 py-3 border-b">
-          <h2 className="text-lg font-semibold">{file.title}</h2>
-          <button onClick={onClose} className="text-[var(--brandColor)]">
-            <X size={24} />
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--borderLight)] px-5 py-3">
+          <div className="min-w-0">
+            <h2 className="truncate text-base font-semibold text-[var(--textDark)]">{file.title}</h2>
+            <p className="text-xs text-[var(--textLight)]">
+              Report {index + 1} of {files.length}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-full p-1.5 text-[var(--textMedium)] transition-colors hover:bg-[var(--bgGray)]"
+          >
+            <X size={22} />
           </button>
         </div>
 
         {/* PDF Viewer */}
         <iframe
           src={file.url}
-          className="flex-1 w-full"
+          title={file.title}
+          className="w-full flex-1 border-0 bg-[var(--bgGray)]"
         />
 
         {/* Navigation */}
-        <div className="flex justify-between p-3 border-t">
+        <div className="flex justify-between border-t border-[var(--borderLight)] p-3">
           <button
             onClick={onPrev}
-            className="px-4 py-2 bg-[var(--brandColor)] text-white rounded-lg hover:bg-[var(--brandColorDark)] flex items-center gap-2"
+            className="flex items-center gap-2 rounded-lg bg-[var(--brandColor)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brandColorDark)]"
           >
             <ArrowLeft size={16} /> Prev
           </button>
 
           <button
             onClick={onNext}
-            className="px-4 py-2 bg-[var(--brandColor)] text-white rounded-lg hover:bg-[var(--brandColorDark)] flex items-center gap-2"
+            className="flex items-center gap-2 rounded-lg bg-[var(--brandColor)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brandColorDark)]"
           >
             Next <ArrowRight size={16} />
           </button>

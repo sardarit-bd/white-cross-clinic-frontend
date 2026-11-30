@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { cookies } from "next/headers"
+import { DEMO_MODE } from "@/lib/demoAuth"
 
 export async function proxy(req) {
-  console.log("Middleware called")
+  // Demo mode: no backend/JWT. Role protection happens in dashboard/layout.jsx
+  if (DEMO_MODE) {
+    return NextResponse.next()
+  }
 
   const cks = await cookies()
   const token = cks.get("jwtToken")?.value
-  console.log("Token:", token)
 
   if (!token) {
     return NextResponse.redirect(new URL("/login", req.url))
@@ -16,8 +19,6 @@ export async function proxy(req) {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-    console.log(decoded)
-    console.log(req.nextUrl.pathname)
     if (req.nextUrl.pathname.startsWith("/admin") && decoded.role !== "admin") {
       return NextResponse.redirect(new URL("/unauthorized", req.url))
     }

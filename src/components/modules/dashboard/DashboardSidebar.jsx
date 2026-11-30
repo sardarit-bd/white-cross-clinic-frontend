@@ -1,99 +1,81 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, MoveLeftIcon, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/hooks/useAuth";
 import SidebarNav from "./Sidebarnav";
 import { getDashboardSideMenu } from "@/app/helpers/getDashboardSidebarMenu";
-import Link from "next/link";
 
-export function DashboardSidebar() {
-    const { user } = useAuth();
-    const [isOpen, setIsOpen] = useState(false);
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center" aria-label="White Cross Clinic home">
+      <Image
+        src="/logos/navLogo.png"
+        width={48}
+        height={48}
+        alt="White Cross Clinic"
+        className="h-12 w-12 object-contain"
+        priority
+      />
+    </Link>
+  );
+}
 
-    const sidebarNavItems = getDashboardSideMenu(user?.role);
+function BackToSite({ onNavigate }) {
+  return (
+    <div className="border-t border-[var(--sb-border,var(--borderLight))] p-3">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--brandColor)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--brandColor)] shadow-[var(--shadowSoft)] transition-colors hover:bg-[var(--brandColorLight)]"
+      >
+        <ArrowLeft size={16} />
+        Back to website
+      </Link>
+    </div>
+  );
+}
 
-    return (
-        <section>
+export function DashboardSidebar({ open, onClose }) {
+  const { user } = useAuth();
+  const items = getDashboardSideMenu(user?.role);
 
-            {/* =======================
-                DESKTOP SIDEBAR
-            ======================== */}
-            <aside className="hidden sticky top-0 md:flex flex-col bg-[var(--bgLight)] text-[var(--textDark)] 
-                             border-r border-[var(--borderLight)] 
-                             min-h-screen w-[250px] shadow-[var(--shadowCard)]">
+  const shell =
+    "flex flex-col bg-[var(--sb-bg,var(--bgWhite))] text-[var(--sb-text,var(--textDark))] border-r border-[var(--sb-border,var(--borderLight))]";
 
-                {/* Top Branding */}
-                <div className="flex items-center justify-center h-16 
-                                border-b border-[var(--borderLight)] 
-                                font-semibold text-lg text-[var(--brandColor)] tracking-wide">
-                    <Link href="/" className="flex gap-2 items-center"> <MoveLeftIcon /> White Cross Clinic</Link>
-                </div>
+  return (
+    <>
+      {/* Desktop */}
+      <aside className={`${shell} hidden md:flex sticky top-0 h-screen w-[250px] shrink-0`}>
+        <div className="flex h-16 items-center border-b border-[var(--sb-border,var(--borderLight))] px-5">
+          <Logo />
+        </div>
+        <SidebarNav items={items} onNavigate={onClose} />
+        <BackToSite onNavigate={onClose} />
+      </aside>
 
-                <SidebarNav items={sidebarNavItems} />
-            </aside>
+      {/* Mobile overlay */}
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 z-30 bg-black/40 transition-opacity duration-300 md:hidden ${
+          open ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      />
 
-
-            {/* =======================
-                MOBILE OVERLAY
-            ======================== */}
-            <div
-                className={`fixed inset-0 bg-black bg-opacity-40 z-30 transition-opacity duration-300 
-                    ${isOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
-                onClick={() => setIsOpen(false)}
-            ></div>
-
-
-            {/* =======================
-                MOBILE DRAWER SIDEBAR
-            ======================== */}
-            <aside
-                className={`fixed top-0 left-0 h-full w-64 
-                            bg-[var(--bgLight)] text-[var(--textDark)]
-                            border-r border-[var(--borderLight)]
-                            shadow-xl transform transition-transform duration-300 z-40
-                            ${isOpen ? "translate-x-0" : "-translate-x-full"} 
-                            md:hidden`}
-            >
-                {/* Drawer Header */}
-                <div className="flex justify-between items-center p-4 
-                                border-b border-[var(--borderLight)]">
-                    <h2 className="text-lg font-semibold text-[var(--brandColor)]">Menu</h2>
-
-                    <button
-                        onClick={() => setIsOpen(false)}
-                        className="text-[var(--brandColor)] hover:text-[var(--brandColorDark)]"
-                    >
-                        <X size={26} />
-                    </button>
-                </div>
-
-                <SidebarNav items={sidebarNavItems} />
-            </aside>
-
-
-            {/* =======================
-                MOBILE TOP BAR
-            ======================== */}
-            <div className="md:hidden px-4 flex justify-between h-16 items-center 
-                            bg-[var(--bgLight)] sticky top-0 z-20 w-full 
-                            border-b border-[var(--borderLight)]
-                            shadow-sm">
-
-                <h2 className="font-semibold text-[var(--brandColor)] tracking-wide">
-                    Hi, {user?.name || "User"}
-                </h2>
-
-                {/* Menu Button */}
-                <button
-                    onClick={() => setIsOpen(true)}
-                    className="p-2 rounded-lg bg-[var(--brandColor)] 
-                               text-white shadow-md hover:bg-[var(--brandColorDark)] 
-                               transition-colors"
-                >
-                    <Menu size={22} />
-                </button>
-            </div>
-        </section>
-    );
+      {/* Mobile drawer */}
+      <aside
+        className={`${shell} fixed left-0 top-0 z-40 h-full w-64 transform transition-transform duration-300 md:hidden ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-[var(--sb-border,var(--borderLight))] px-4">
+          <Logo />
+          <button onClick={onClose} aria-label="Close menu"><X size={24} /></button>
+        </div>
+        <SidebarNav items={items} onNavigate={onClose} />
+        <BackToSite onNavigate={onClose} />
+      </aside>
+    </>
+  );
 }

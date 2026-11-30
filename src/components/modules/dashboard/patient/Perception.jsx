@@ -4,13 +4,13 @@ import { Plus, FileText, Download, Eye } from "lucide-react";
 import { useState } from "react";
 
 export default function Perception({ medications, onUpdate }) {
-  console.log(medications, onUpdate)
+  console.log(medications, onUpdate);
   const [showForm, setShowForm] = useState(false);
 
   const [formData, setFormData] = useState({
     prescribedBy: "",
     prescriptionPdf: "",
-    prescriptionDate: ""
+    prescriptionDate: "",
   });
 
   // Convert PDF to Base64
@@ -48,7 +48,7 @@ export default function Perception({ medications, onUpdate }) {
     setFormData({
       prescribedBy: "",
       prescriptionPdf: "",
-      prescriptionDate: ""
+      prescriptionDate: "",
     });
   };
 
@@ -69,7 +69,9 @@ export default function Perception({ medications, onUpdate }) {
     <div className="bg-white p-6 rounded-xl shadow-[var(--shadowCard)]">
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-[var(--textDark)]">Prescriptions</h2>
+        <h2 className="text-xl font-semibold text-[var(--textDark)]">
+          Prescriptions
+        </h2>
 
         {/* <button
           onClick={() => setShowForm(true)}
@@ -89,7 +91,9 @@ export default function Perception({ medications, onUpdate }) {
             <input
               type="date"
               value={formData.prescriptionDate}
-              onChange={(e) => setFormData({ ...formData, prescriptionDate: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, prescriptionDate: e.target.value })
+              }
               className="border rounded-lg px-3 py-2"
             />
 
@@ -97,12 +101,16 @@ export default function Perception({ medications, onUpdate }) {
               type="text"
               placeholder="Doctor Name"
               value={formData.prescribedBy}
-              onChange={(e) => setFormData({ ...formData, prescribedBy: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, prescribedBy: e.target.value })
+              }
               className="border rounded-lg px-3 py-2"
             />
 
             <div className="md:col-span-2">
-              <label className="block mb-1 font-medium">Upload Prescription PDF</label>
+              <label className="block mb-1 font-medium">
+                Upload Prescription PDF
+              </label>
               <input
                 type="file"
                 accept="application/pdf"
@@ -111,7 +119,9 @@ export default function Perception({ medications, onUpdate }) {
               />
 
               {formData.prescriptionPdf && (
-                <p className="text-green-600 text-sm mt-1">✔ PDF Uploaded Successfully</p>
+                <p className="text-green-600 text-sm mt-1">
+                  ✔ PDF Uploaded Successfully
+                </p>
               )}
             </div>
           </div>
@@ -127,7 +137,11 @@ export default function Perception({ medications, onUpdate }) {
             <button
               onClick={() => {
                 setShowForm(false);
-                setFormData({ prescribedBy: "", prescriptionPdf: "", prescriptionDate: "" });
+                setFormData({
+                  prescribedBy: "",
+                  prescriptionPdf: "",
+                  prescriptionDate: "",
+                });
               }}
               className="bg-gray-600 text-white px-4 py-2 rounded-lg"
             >
@@ -149,11 +163,13 @@ export default function Perception({ medications, onUpdate }) {
 
               <div className="flex-1">
                 <p className="text-sm text-gray-800">
-                  <span className="font-semibold">Doctor:</span> {prescription.prescribedBy}
+                  <span className="font-semibold">Doctor:</span>{" "}
+                  {prescription.prescribedBy}
                 </p>
 
                 <p className="text-sm text-gray-800 mb-2">
-                  <span className="font-semibold">Date:</span> {prescription.prescriptionDate}
+                  <span className="font-semibold">Date:</span>{" "}
+                  {prescription.prescriptionDate}
                 </p>
 
                 {prescription.prescriptionPdf && (

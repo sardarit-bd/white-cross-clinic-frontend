@@ -265,8 +265,8 @@ export default function SpecialitiesFilter() {
               <button
                 className={`flex justify-between items-center w-full font-medium p-3 rounded-lg transition
                   ${isParentActive
-                    ? "bg-[var(--brandColor)] text-white"
-                    : "bg-[var(--brandColorLight)] text-[var(--textDark)] hover:bg-[var(--brandColor)] hover:text-white"}
+                    ? "bg-(--brandColor) text-white"
+                    : "bg-(--brandColorLight) text-(--textDark) hover:bg-(--brandColor) hover:text-white"}
                 `}
                 onClick={() => item.children && setOpen(open === index ? null : index)}
               >

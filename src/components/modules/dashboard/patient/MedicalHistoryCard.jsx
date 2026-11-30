@@ -7,15 +7,19 @@ export default function MedicalHistoryCard({ record }) {
         <h3 className="font-semibold text-[var(--textDark)]">
           {record.doctor}
         </h3>
-        <span className="text-sm text-[var(--textLight)]">
-          {record.date}
-        </span>
+        <span className="text-sm text-[var(--textLight)]">{record.date}</span>
       </div>
-      
+
       <div className="space-y-2 text-sm">
-        <p><strong>Diagnosis:</strong> {record.diagnosis}</p>
-        <p><strong>Prescription:</strong> {record.prescription}</p>
-        <p><strong>Notes:</strong> {record.notes}</p>
+        <p>
+          <strong>Diagnosis:</strong> {record.diagnosis}
+        </p>
+        <p>
+          <strong>Prescription:</strong> {record.prescription}
+        </p>
+        <p>
+          <strong>Notes:</strong> {record.notes}
+        </p>
       </div>
     </div>
   );

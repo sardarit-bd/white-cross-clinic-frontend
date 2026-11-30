@@ -1,6 +1,16 @@
 "use client";
 
-import { FileText, Download, Eye, Plus, Upload, Search, Folder, X, Printer } from "lucide-react";
+import {
+  FileText,
+  Download,
+  Eye,
+  Plus,
+  Upload,
+  Search,
+  Folder,
+  X,
+  Printer,
+} from "lucide-react";
 import { useState } from "react";
 
 export default function NotesDocuments({ documents, onUpdate }) {
@@ -12,14 +22,24 @@ export default function NotesDocuments({ documents, onUpdate }) {
     title: "",
     type: "PDF",
     category: "Medical Records",
-    notes: ""
+    notes: "",
   });
 
-  const categories = ["All", "Medical Records", "Lab Reports", "Insurance", "Prescriptions", "Other"];
+  const categories = [
+    "All",
+    "Medical Records",
+    "Lab Reports",
+    "Insurance",
+    "Prescriptions",
+    "Other",
+  ];
 
-  const filteredDocuments = documents.filter(doc => {
-    const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || doc.category === selectedCategory;
+  const filteredDocuments = documents.filter((doc) => {
+    const matchesSearch = doc.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      selectedCategory === "All" || doc.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -29,35 +49,49 @@ export default function NotesDocuments({ documents, onUpdate }) {
       const newDoc = {
         id: Date.now(),
         title: newDocument.title || file.name,
-        type: file.type.split('/')[1]?.toUpperCase() || 'PDF',
-        date: new Date().toISOString().split('T')[0],
+        type: file.type.split("/")[1]?.toUpperCase() || "PDF",
+        date: new Date().toISOString().split("T")[0],
         category: newDocument.category,
         size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
         notes: newDocument.notes,
-        content: newDocument.notes || "This is a sample document content."
+        content: newDocument.notes || "This is a sample document content.",
       };
       onUpdate([...documents, newDoc]);
       setShowUploadForm(false);
-      setNewDocument({ title: "", type: "PDF", category: "Medical Records", notes: "" });
+      setNewDocument({
+        title: "",
+        type: "PDF",
+        category: "Medical Records",
+        notes: "",
+      });
     }
   };
 
   const getFileIcon = (type) => {
     switch (type) {
-      case "PDF": return <FileText className="text-red-500" size={24} />;
-      case "Image": return <FileText className="text-green-500" size={24} />;
-      case "DOC": return <FileText className="text-blue-500" size={24} />;
-      default: return <FileText className="text-gray-500" size={24} />;
+      case "PDF":
+        return <FileText className="text-red-500" size={24} />;
+      case "Image":
+        return <FileText className="text-green-500" size={24} />;
+      case "DOC":
+        return <FileText className="text-blue-500" size={24} />;
+      default:
+        return <FileText className="text-gray-500" size={24} />;
     }
   };
 
   const getCategoryColor = (category) => {
     switch (category) {
-      case "Medical Records": return "bg-blue-100 text-blue-600";
-      case "Lab Reports": return "bg-green-100 text-green-600";
-      case "Insurance": return "bg-purple-100 text-purple-600";
-      case "Prescriptions": return "bg-orange-100 text-orange-600";
-      default: return "bg-gray-100 text-gray-600";
+      case "Medical Records":
+        return "bg-blue-100 text-blue-600";
+      case "Lab Reports":
+        return "bg-green-100 text-green-600";
+      case "Insurance":
+        return "bg-purple-100 text-purple-600";
+      case "Prescriptions":
+        return "bg-orange-100 text-orange-600";
+      default:
+        return "bg-gray-100 text-gray-600";
     }
   };
 
@@ -89,7 +123,7 @@ export default function NotesDocuments({ documents, onUpdate }) {
         <div class="content">
           <h3>Document Details</h3>
           <p><strong>File Size:</strong> ${doc.size}</p>
-          ${doc.notes ? `<p><strong>Notes:</strong> ${doc.notes}</p>` : ''}
+          ${doc.notes ? `<p><strong>Notes:</strong> ${doc.notes}</p>` : ""}
           <h3>Content</h3>
           <p>${doc.content || "This document contains important medical information."}</p>
         </div>
@@ -104,9 +138,9 @@ export default function NotesDocuments({ documents, onUpdate }) {
   // Download PDF function
   const downloadPDF = (doc) => {
     const content = generatePDFContent(doc);
-    const blob = new Blob([content], { type: 'text/html' });
+    const blob = new Blob([content], { type: "text/html" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `${doc.title}.html`;
     document.body.appendChild(a);
@@ -118,7 +152,7 @@ export default function NotesDocuments({ documents, onUpdate }) {
   // Print document
   const printDocument = (doc) => {
     const content = generatePDFContent(doc);
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open("", "_blank");
     printWindow.document.write(content);
     printWindow.document.close();
     printWindow.print();
@@ -142,7 +176,10 @@ export default function NotesDocuments({ documents, onUpdate }) {
       {/* Search and Filter */}
       <div className="flex gap-4 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-3 text-[var(--textLight)]" size={18} />
+          <Search
+            className="absolute left-3 top-3 text-[var(--textLight)]"
+            size={18}
+          />
           <input
             type="text"
             placeholder="Search documents..."
@@ -156,8 +193,10 @@ export default function NotesDocuments({ documents, onUpdate }) {
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
         >
-          {categories.map(category => (
-            <option key={category} value={category}>{category}</option>
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
           ))}
         </select>
       </div>
@@ -171,12 +210,16 @@ export default function NotesDocuments({ documents, onUpdate }) {
               type="text"
               placeholder="Document Title"
               value={newDocument.title}
-              onChange={(e) => setNewDocument({...newDocument, title: e.target.value})}
+              onChange={(e) =>
+                setNewDocument({ ...newDocument, title: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <select
               value={newDocument.category}
-              onChange={(e) => setNewDocument({...newDocument, category: e.target.value})}
+              onChange={(e) =>
+                setNewDocument({ ...newDocument, category: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             >
               <option value="Medical Records">Medical Records</option>
@@ -189,7 +232,9 @@ export default function NotesDocuments({ documents, onUpdate }) {
               <textarea
                 placeholder="Notes (optional)"
                 value={newDocument.notes}
-                onChange={(e) => setNewDocument({...newDocument, notes: e.target.value})}
+                onChange={(e) =>
+                  setNewDocument({ ...newDocument, notes: e.target.value })
+                }
                 rows="3"
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
@@ -208,7 +253,12 @@ export default function NotesDocuments({ documents, onUpdate }) {
             <button
               onClick={() => {
                 setShowUploadForm(false);
-                setNewDocument({ title: "", type: "PDF", category: "Medical Records", notes: "" });
+                setNewDocument({
+                  title: "",
+                  type: "PDF",
+                  category: "Medical Records",
+                  notes: "",
+                });
               }}
               className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
             >
@@ -227,38 +277,44 @@ export default function NotesDocuments({ documents, onUpdate }) {
           </div>
         ) : (
           filteredDocuments.map((doc) => (
-            <div 
-              key={doc.id} 
+            <div
+              key={doc.id}
               className="flex justify-between items-center p-4 border border-[var(--borderLight)] rounded-lg hover:bg-[var(--bgLight)] cursor-pointer transition-all hover:shadow-md"
               onClick={() => setSelectedDocument(doc)}
             >
               <div className="flex items-center gap-4 flex-1">
                 {getFileIcon(doc.type)}
                 <div className="flex-1">
-                  <h3 className="font-semibold text-[var(--textDark)]">{doc.title}</h3>
+                  <h3 className="font-semibold text-[var(--textDark)]">
+                    {doc.title}
+                  </h3>
                   <div className="flex items-center gap-2 text-sm text-[var(--textLight)] mt-1">
                     <span>{doc.date}</span>
                     <span>•</span>
                     <span>{doc.size}</span>
                     <span>•</span>
-                    <span className={`px-2 py-1 rounded text-xs ${getCategoryColor(doc.category)}`}>
+                    <span
+                      className={`px-2 py-1 rounded text-xs ${getCategoryColor(doc.category)}`}
+                    >
                       {doc.category}
                     </span>
                   </div>
                   {doc.notes && (
-                    <p className="text-sm text-[var(--textLight)] mt-2 line-clamp-2">{doc.notes}</p>
+                    <p className="text-sm text-[var(--textLight)] mt-2 line-clamp-2">
+                      {doc.notes}
+                    </p>
                   )}
                 </div>
               </div>
               <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                <button 
+                <button
                   onClick={() => setSelectedDocument(doc)}
                   className="text-blue-600 hover:text-blue-800 p-2 hover:bg-blue-50 rounded-lg transition-colors"
                   title="View Details"
                 >
                   <Eye size={18} />
                 </button>
-                <button 
+                <button
                   onClick={() => downloadPDF(doc)}
                   className="text-green-600 hover:text-green-800 p-2 hover:bg-green-50 rounded-lg transition-colors"
                   title="Download"
@@ -288,7 +344,9 @@ export default function NotesDocuments({ documents, onUpdate }) {
                     <span>•</span>
                     <span>{selectedDocument.size}</span>
                     <span>•</span>
-                    <span className={`px-2 py-1 rounded text-xs ${getCategoryColor(selectedDocument.category)}`}>
+                    <span
+                      className={`px-2 py-1 rounded text-xs ${getCategoryColor(selectedDocument.category)}`}
+                    >
                       {selectedDocument.category}
                     </span>
                   </div>
@@ -329,7 +387,9 @@ export default function NotesDocuments({ documents, onUpdate }) {
                     <label className="block text-sm font-medium text-[var(--textLight)] mb-1">
                       Category
                     </label>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getCategoryColor(selectedDocument.category)}`}>
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm font-semibold ${getCategoryColor(selectedDocument.category)}`}
+                    >
                       {selectedDocument.category}
                     </span>
                   </div>
@@ -338,7 +398,9 @@ export default function NotesDocuments({ documents, onUpdate }) {
                 {/* Notes */}
                 {selectedDocument.notes && (
                   <div>
-                    <h3 className="font-semibold mb-3 text-[var(--textDark)]">Notes</h3>
+                    <h3 className="font-semibold mb-3 text-[var(--textDark)]">
+                      Notes
+                    </h3>
                     <p className="text-[var(--textDark)] bg-yellow-50 p-4 rounded-lg border border-yellow-200">
                       {selectedDocument.notes}
                     </p>
@@ -347,24 +409,41 @@ export default function NotesDocuments({ documents, onUpdate }) {
 
                 {/* Document Preview */}
                 <div>
-                  <h3 className="font-semibold mb-3 text-[var(--textDark)]">Document Preview</h3>
+                  <h3 className="font-semibold mb-3 text-[var(--textDark)]">
+                    Document Preview
+                  </h3>
                   <div className="border border-[var(--borderLight)] rounded-lg p-6 bg-white">
                     <div className="prose max-w-none">
-                      <h4 className="text-lg font-bold border-b pb-2 mb-4">{selectedDocument.title}</h4>
+                      <h4 className="text-lg font-bold border-b pb-2 mb-4">
+                        {selectedDocument.title}
+                      </h4>
                       <div className="space-y-3">
-                        <p><strong>Category:</strong> {selectedDocument.category}</p>
-                        <p><strong>Date:</strong> {selectedDocument.date}</p>
-                        <p><strong>File Type:</strong> {selectedDocument.type}</p>
-                        <p><strong>File Size:</strong> {selectedDocument.size}</p>
+                        <p>
+                          <strong>Category:</strong> {selectedDocument.category}
+                        </p>
+                        <p>
+                          <strong>Date:</strong> {selectedDocument.date}
+                        </p>
+                        <p>
+                          <strong>File Type:</strong> {selectedDocument.type}
+                        </p>
+                        <p>
+                          <strong>File Size:</strong> {selectedDocument.size}
+                        </p>
                         {selectedDocument.notes && (
                           <>
-                            <p><strong>Notes:</strong></p>
-                            <p className="text-gray-700">{selectedDocument.notes}</p>
+                            <p>
+                              <strong>Notes:</strong>
+                            </p>
+                            <p className="text-gray-700">
+                              {selectedDocument.notes}
+                            </p>
                           </>
                         )}
                         <div className="mt-6 pt-4 border-t">
                           <p className="text-sm text-gray-500">
-                            This is a preview of the document content. The actual file may contain more detailed information.
+                            This is a preview of the document content. The
+                            actual file may contain more detailed information.
                           </p>
                         </div>
                       </div>

@@ -39,38 +39,58 @@ export default function BillingInsurance({ billingInfo, onUpdate }) {
         </div>
         <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
           <p className="text-sm text-gray-600 mb-1">Total Transactions</p>
-          <p className="text-2xl font-bold text-gray-700">{billingInfo.recentClaims.length}</p>
+          <p className="text-2xl font-bold text-gray-700">
+            {billingInfo.recentClaims.length}
+          </p>
         </div>
       </div>
 
       {/* Payment History */}
       <div>
-        <h3 className="font-semibold mb-4 text-[var(--textDark)]">All Payments</h3>
+        <h3 className="font-semibold mb-4 text-[var(--textDark)]">
+          All Payments
+        </h3>
         <div className="space-y-3">
           {billingInfo.recentClaims.map((payment) => (
-            <div key={payment.id} className="p-4 border border-[var(--borderLight)] rounded-lg hover:bg-gray-50 transition-colors">
+            <div
+              key={payment.id}
+              className="p-4 border border-[var(--borderLight)] rounded-lg hover:bg-gray-50 transition-colors"
+            >
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-3">
                   <FileText className="text-[var(--brandColor)]" size={20} />
                   <div>
-                    <p className="font-semibold text-[var(--textDark)]">{payment.service}</p>
-                    <p className="text-sm text-[var(--textLight)]">{payment.date}</p>
-                    <p className={`text-sm font-medium ${
-                      payment.status === "Paid" ? "text-green-600" : 
-                      payment.status === "Pending" ? "text-orange-600" : "text-red-600"
-                    }`}>
+                    <p className="font-semibold text-[var(--textDark)]">
+                      {payment.service}
+                    </p>
+                    <p className="text-sm text-[var(--textLight)]">
+                      {payment.date}
+                    </p>
+                    <p
+                      className={`text-sm font-medium ${
+                        payment.status === "Paid"
+                          ? "text-green-600"
+                          : payment.status === "Pending"
+                            ? "text-orange-600"
+                            : "text-red-600"
+                      }`}
+                    >
                       {payment.status}
                     </p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-4">
-                  <span className={`text-lg font-bold ${
-                    payment.amount.startsWith('-') ? "text-green-600" : "text-red-600"
-                  }`}>
+                  <span
+                    className={`text-lg font-bold ${
+                      payment.amount.startsWith("-")
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }`}
+                  >
                     {payment.amount}
                   </span>
-                  
+
                   <div className="flex gap-2">
                     {/* View PDF Button */}
                     <button

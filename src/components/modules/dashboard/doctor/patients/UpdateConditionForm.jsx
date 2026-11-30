@@ -11,26 +11,27 @@ export default function UpdateConditionForm({ patientId, initialCondition }) {
   };
 
   return (
-    <div className="bg-[var(--bgLight)] p-4 rounded-xl mb-6 border border-[var(--borderLight)]">
-      <h3 className="text-lg font-semibold mb-3">Update Condition</h3>
+    <div className="rounded-xl border border-[var(--borderSoft)] bg-white p-5">
+      <h3 className="mb-4 text-base font-semibold text-[var(--textDark)]">Update Condition</h3>
 
-      <label className="text-sm font-medium">Condition</label>
+      <label className="text-sm font-medium text-[var(--textMedium)]">Condition</label>
       <input
         value={condition}
         onChange={(e) => setCondition(e.target.value)}
-        className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2 mt-1 mb-3"
+        className="mb-4 mt-1 w-full rounded-lg border border-[var(--borderLight)] bg-white px-3 py-2.5 text-sm text-[var(--textDark)] outline-none transition focus:border-[var(--brandColor)] focus:ring-2 focus:ring-[var(--brandColorLight)]"
       />
 
-      <label className="text-sm font-medium">Notes</label>
+      <label className="text-sm font-medium text-[var(--textMedium)]">Notes</label>
       <textarea
         rows={3}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2 mt-1"
+        placeholder="Add clinical notes…"
+        className="mt-1 w-full rounded-lg border border-[var(--borderLight)] bg-white px-3 py-2.5 text-sm text-[var(--textDark)] outline-none transition focus:border-[var(--brandColor)] focus:ring-2 focus:ring-[var(--brandColorLight)]"
       ></textarea>
 
       <button
-        className="mt-4 w-full bg-[var(--brandColor)] text-white py-2 rounded-lg hover:bg-[var(--brandColorDark)]"
+        className="mt-4 w-full rounded-lg bg-[var(--brandColor)] py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[var(--brandColorDark)]"
         onClick={updateCondition}
       >
         Save Condition

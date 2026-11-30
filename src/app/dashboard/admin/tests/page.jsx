@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { TestTube } from "lucide-react";
 import TestForm from "./TestForm";
@@ -20,13 +20,13 @@ export default function TestManagerPage() {
   } = useTest();
 
 
-  const [filteredTest, setFilteredTest] = useState([...tests])
   const [searchText, setSearchTest] = useState("")
 
-  useEffect(() => {
-    const filtered = tests?.filter(test => test?.title?.includes(searchText))
-    setFilteredTest([...filtered])
-  }, [searchText, tests])
+  // Derived from tests + searchText (no effect/state, so no render loop)
+  const filteredTest = useMemo(
+    () => (tests || []).filter(test => test?.title?.includes(searchText)),
+    [searchText, tests]
+  )
 
   const handleSubmit = async (payload) => {
     if (editingTest) {

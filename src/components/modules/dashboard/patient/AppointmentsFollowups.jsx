@@ -1,6 +1,15 @@
 "use client";
 
-import { Calendar, Clock, MapPin, User, Plus, Edit, Trash2, Video } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  User,
+  Plus,
+  Edit,
+  Trash2,
+  Video,
+} from "lucide-react";
 import { useState } from "react";
 
 export default function AppointmentsFollowups({ appointments, onUpdate }) {
@@ -14,7 +23,7 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
     location: "",
     reason: "",
     type: "Consultation",
-    status: "Scheduled"
+    status: "Scheduled",
   });
 
   const handleSubmit = () => {
@@ -35,28 +44,39 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
       location: "",
       reason: "",
       type: "Consultation",
-      status: "Scheduled"
+      status: "Scheduled",
     });
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Upcoming": return "bg-blue-100 text-blue-600";
-      case "Scheduled": return "bg-purple-100 text-purple-600";
-      case "Completed": return "bg-green-100 text-green-600";
-      case "Cancelled": return "bg-red-100 text-red-600";
-      case "No Show": return "bg-orange-100 text-orange-600";
-      default: return "bg-gray-100 text-gray-600";
+      case "Upcoming":
+        return "bg-blue-100 text-blue-600";
+      case "Scheduled":
+        return "bg-purple-100 text-purple-600";
+      case "Completed":
+        return "bg-green-100 text-green-600";
+      case "Cancelled":
+        return "bg-red-100 text-red-600";
+      case "No Show":
+        return "bg-orange-100 text-orange-600";
+      default:
+        return "bg-gray-100 text-gray-600";
     }
   };
 
   const getTypeColor = (type) => {
     switch (type) {
-      case "Consultation": return "border-l-blue-500";
-      case "Follow-up": return "border-l-green-500";
-      case "Routine": return "border-l-purple-500";
-      case "Emergency": return "border-l-red-500";
-      default: return "border-l-gray-500";
+      case "Consultation":
+        return "border-l-blue-500";
+      case "Follow-up":
+        return "border-l-green-500";
+      case "Routine":
+        return "border-l-purple-500";
+      case "Emergency":
+        return "border-l-red-500";
+      default:
+        return "border-l-gray-500";
     }
   };
 
@@ -78,38 +98,50 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
       {showForm && (
         <div className="mb-6 p-4 border border-[var(--borderLight)] rounded-lg bg-[var(--bgLight)]">
           <h3 className="font-semibold mb-3">
-            {editingIndex !== null ? "Edit Appointment" : "Schedule New Appointment"}
+            {editingIndex !== null
+              ? "Edit Appointment"
+              : "Schedule New Appointment"}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input
               type="text"
               placeholder="Doctor Name"
               value={formData.doctorName}
-              onChange={(e) => setFormData({...formData, doctorName: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, doctorName: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="text"
               placeholder="Specialization"
               value={formData.specialization}
-              onChange={(e) => setFormData({...formData, specialization: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, specialization: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="date"
               value={formData.date}
-              onChange={(e) => setFormData({...formData, date: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="time"
               value={formData.time}
-              onChange={(e) => setFormData({...formData, time: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, time: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <select
               value={formData.type}
-              onChange={(e) => setFormData({...formData, type: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, type: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             >
               <option value="Consultation">Consultation</option>
@@ -119,7 +151,9 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
             </select>
             <select
               value={formData.status}
-              onChange={(e) => setFormData({...formData, status: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, status: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             >
               <option value="Scheduled">Scheduled</option>
@@ -132,7 +166,9 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
                 type="text"
                 placeholder="Location"
                 value={formData.location}
-                onChange={(e) => setFormData({...formData, location: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, location: e.target.value })
+                }
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
             </div>
@@ -140,7 +176,9 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
               <textarea
                 placeholder="Reason for visit"
                 value={formData.reason}
-                onChange={(e) => setFormData({...formData, reason: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, reason: e.target.value })
+                }
                 rows="2"
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
@@ -165,7 +203,7 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
                   location: "",
                   reason: "",
                   type: "Consultation",
-                  status: "Scheduled"
+                  status: "Scheduled",
                 });
               }}
               className="bg-gray-500 text-white px-4 py-2 rounded-lg"
@@ -195,7 +233,9 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(appointment.status)}`}>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(appointment.status)}`}
+                >
                   {appointment.status}
                 </span>
                 <div className="flex gap-1">
@@ -210,7 +250,9 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
                     <Edit size={16} />
                   </button>
                   <button
-                    onClick={() => onUpdate(appointments.filter((_, i) => i !== index))}
+                    onClick={() =>
+                      onUpdate(appointments.filter((_, i) => i !== index))
+                    }
                     className="text-red-600 hover:text-red-800 p-1"
                   >
                     <Trash2 size={16} />
@@ -238,7 +280,8 @@ export default function AppointmentsFollowups({ appointments, onUpdate }) {
               <strong>Reason:</strong> {appointment.reason}
             </p>
 
-            {(appointment.status === "Upcoming" || appointment.status === "Scheduled") && (
+            {(appointment.status === "Upcoming" ||
+              appointment.status === "Scheduled") && (
               <div className="flex gap-2 mt-3">
                 <button className="flex items-center gap-1 bg-[var(--brandColor)] text-white px-3 py-1 rounded text-sm">
                   <Video size={14} />

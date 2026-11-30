@@ -1,9 +1,9 @@
-import React from 'react'
+import React from "react";
 import Overview from "@/components/modules/specialties/Overview";
 export default function page() {
-    return (
-        <>
-             <Overview />
-        </>
-    )
+  return (
+    <>
+      <Overview />
+    </>
+  );
 }

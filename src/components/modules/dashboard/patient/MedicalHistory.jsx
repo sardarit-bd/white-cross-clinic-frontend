@@ -10,7 +10,7 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
     condition: "",
     diagnosisDate: "",
     status: "Active",
-    notes: ""
+    notes: "",
   });
 
   const handleSubmit = () => {
@@ -25,7 +25,12 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
     }
     setShowForm(false);
     setEditingIndex(null);
-    setFormData({ condition: "", diagnosisDate: "", status: "Active", notes: "" });
+    setFormData({
+      condition: "",
+      diagnosisDate: "",
+      status: "Active",
+      notes: "",
+    });
   };
 
   const handleEdit = (index) => {
@@ -63,18 +68,24 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
               type="text"
               placeholder="Condition"
               value={formData.condition}
-              onChange={(e) => setFormData({...formData, condition: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, condition: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <input
               type="date"
               value={formData.diagnosisDate}
-              onChange={(e) => setFormData({...formData, diagnosisDate: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, diagnosisDate: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             />
             <select
               value={formData.status}
-              onChange={(e) => setFormData({...formData, status: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, status: e.target.value })
+              }
               className="border border-[var(--borderLight)] rounded-lg px-3 py-2"
             >
               <option value="Active">Active</option>
@@ -85,7 +96,9 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
               <textarea
                 placeholder="Notes"
                 value={formData.notes}
-                onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, notes: e.target.value })
+                }
                 rows="2"
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
@@ -102,7 +115,12 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
               onClick={() => {
                 setShowForm(false);
                 setEditingIndex(null);
-                setFormData({ condition: "", diagnosisDate: "", status: "Active", notes: "" });
+                setFormData({
+                  condition: "",
+                  diagnosisDate: "",
+                  status: "Active",
+                  notes: "",
+                });
               }}
               className="bg-gray-500 text-white px-4 py-2 rounded-lg"
             >
@@ -122,12 +140,16 @@ export default function MedicalHistory({ medicalHistory, onUpdate }) {
               <div>
                 <h3 className="font-semibold">{condition.condition}</h3>
                 <p className="text-sm text-[var(--textLight)]">
-                  Diagnosed: {condition.diagnosisDate} • Status: 
-                  <span className={`ml-1 px-2 py-1 rounded-full text-xs ${
-                    condition.status === "Active" ? "bg-red-100 text-red-600" :
-                    condition.status === "Resolved" ? "bg-green-100 text-green-600" :
-                    "bg-yellow-100 text-yellow-600"
-                  }`}>
+                  Diagnosed: {condition.diagnosisDate} • Status:
+                  <span
+                    className={`ml-1 px-2 py-1 rounded-full text-xs ${
+                      condition.status === "Active"
+                        ? "bg-red-100 text-red-600"
+                        : condition.status === "Resolved"
+                          ? "bg-green-100 text-green-600"
+                          : "bg-yellow-100 text-yellow-600"
+                    }`}
+                  >
                     {condition.status}
                   </span>
                 </p>

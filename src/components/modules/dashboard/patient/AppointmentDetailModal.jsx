@@ -76,7 +76,7 @@ export default function AppointmentDetailModal({
             <strong>Status:</strong>{" "}
             <span
               className={`ml-2 px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(
-                appointment.status
+                appointment.status,
               )}`}
             >
               {appointment.status}

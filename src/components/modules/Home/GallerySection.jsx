@@ -31,12 +31,13 @@ export default function GallerySection() {
           transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-[var(--textDark)]">
+          <h2 className="text-3xl md:text-4xl font-bold text-(--textDark)">
             Gallery
           </h2>
-          <div className="w-16 h-[3px] mx-auto mt-3 bg-[var(--brandAccent)] rounded-full" />
-          <p className="text-[var(--textLight)] mt-4 max-w-2xl mx-auto">
-            Explore moments from our clinic — excellence, care, and innovation in every corner.
+          <div className="w-16 h-[3px] mx-auto mt-3 bg-(--brandAccent) rounded-full" />
+          <p className="text-(--textLight) mt-4 max-w-2xl mx-auto">
+            Explore moments from our clinic — excellence, care, and innovation
+            in every corner.
           </p>
         </motion.div>
 
@@ -66,7 +67,7 @@ export default function GallerySection() {
           {images.map((src, i) => (
             <SwiperSlide key={i}>
               <motion.div
-                className="cursor-pointer rounded-lg overflow-hidden border-4 border-transparent hover:border-[var(--brandAccent)] transition-all duration-300"
+                className="cursor-pointer rounded-lg overflow-hidden border-4 border-transparent hover:border-(--brandAccent) transition-all duration-300"
                 onClick={() => setSelectedImage(src)}
               >
                 <Image
@@ -80,41 +81,6 @@ export default function GallerySection() {
             </SwiperSlide>
           ))}
         </Swiper>
-
-        {/* Navigation Buttons */}
-        {/* <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4 md:px-8 pointer-events-none">
-          <button
-            className="gallery-prev pointer-events-auto bg-white/90 hover:bg-[var(--brandColorLight)] p-2 rounded-full shadow-md transition-all"
-            aria-label="Previous"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2.5}
-              stroke="var(--brandColor)"
-              className="w-5 h-5"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
-          </button>
-
-          <button
-            className="gallery-next pointer-events-auto bg-white/90 hover:bg-[var(--brandColorLight)] p-2 rounded-full shadow-md transition-all"
-            aria-label="Next"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2.5}
-              stroke="var(--brandColor)"
-              className="w-5 h-5"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-            </svg>
-          </button>
-        </div> */}
       </div>
 
       {/* Popup Modal */}
@@ -143,7 +109,7 @@ export default function GallerySection() {
               />
               <button
                 onClick={() => setSelectedImage(null)}
-                className="absolute top-2 right-2 bg-white rounded-full p-2 shadow-md hover:bg-[var(--brandColorLight)]"
+                className="absolute top-2 right-2 bg-white rounded-full p-2 shadow-md hover:bg-(--brandColorLight)"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -153,7 +119,11 @@ export default function GallerySection() {
                   stroke="var(--brandColor)"
                   className="w-5 h-5"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </motion.div>

@@ -20,7 +20,7 @@ export default function PatientDemographics({ patient }) {
           Patient Demographics
         </h2>
         <button
-          onClick={() => isEditing ? handleSave() : setIsEditing(true)}
+          onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
           className="flex items-center gap-2 text-[var(--brandColor)] hover:text-[var(--brandColorDark)]"
         >
           <Edit size={18} />
@@ -32,20 +32,28 @@ export default function PatientDemographics({ patient }) {
         {isEditing ? (
           <>
             <div>
-              <label className="block text-sm font-medium mb-1">Full Name</label>
+              <label className="block text-sm font-medium mb-1">
+                Full Name
+              </label>
               <input
                 type="text"
                 value={formData.fullName}
-                onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, fullName: e.target.value })
+                }
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Date of Birth</label>
+              <label className="block text-sm font-medium mb-1">
+                Date of Birth
+              </label>
               <input
                 type="date"
                 value={formData.dateOfBirth}
-                onChange={(e) => setFormData({...formData, dateOfBirth: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, dateOfBirth: e.target.value })
+                }
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
             </div>
@@ -53,7 +61,9 @@ export default function PatientDemographics({ patient }) {
               <label className="block text-sm font-medium mb-1">Gender</label>
               <select
                 value={formData.gender}
-                onChange={(e) => setFormData({...formData, gender: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, gender: e.target.value })
+                }
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               >
                 <option value="Male">Male</option>
@@ -66,7 +76,9 @@ export default function PatientDemographics({ patient }) {
               <input
                 type="tel"
                 value={formData.phone}
-                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value })
+                }
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
             </div>
@@ -74,7 +86,9 @@ export default function PatientDemographics({ patient }) {
               <label className="block text-sm font-medium mb-1">Address</label>
               <textarea
                 value={formData.address}
-                onChange={(e) => setFormData({...formData, address: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, address: e.target.value })
+                }
                 rows="2"
                 className="w-full border border-[var(--borderLight)] rounded-lg px-3 py-2"
               />
@@ -92,7 +106,9 @@ export default function PatientDemographics({ patient }) {
             <div className="flex items-center gap-3">
               <Calendar className="text-[var(--brandColor)]" />
               <div>
-                <p className="font-semibold">{patient.dateOfBirth} (Age: {patient.age})</p>
+                <p className="font-semibold">
+                  {patient.dateOfBirth} (Age: {patient.age})
+                </p>
                 <p className="text-sm text-[var(--textLight)]">Date of Birth</p>
               </div>
             </div>

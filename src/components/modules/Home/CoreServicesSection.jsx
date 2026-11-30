@@ -1,7 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CalendarClock, ChevronsRight, MonitorSmartphone, ShieldCheck, Stethoscope } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronsRight,
+  MonitorSmartphone,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
 
 const services = [
   {
@@ -54,31 +60,27 @@ const rightColumn = {
 
 export default function CoreServicesSection() {
   return (
-    <section className="py-20 bg-[var(--bgLight)]">
+    <section className="py-20 bg-(--bgLight)">
       <div className="container mx-auto px-6 md:px-12 text-center">
-
-        {/* ===========================
-            SECTION HEADER
-        ============================ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-[var(--textDark)] mb-3">
-            Why Choose{" "}
-            <span className="text-[var(--brandColor)]">White Cross Clinic</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-(--textDark) mb-3">
+            Why Choose
+            <span className="text-(--brandColor)">White Cross Clinic</span>
           </h2>
 
           <motion.div
             initial={{ width: 0 }}
             whileInView={{ width: "120px" }}
             transition={{ duration: 1, ease: "easeInOut" }}
-            className="h-[4px] mx-auto rounded-full relative overflow-hidden"
+            className="h-1 mx-auto rounded-full relative overflow-hidden"
           >
             <div
-              className="absolute inset-0 animate-gradient-move bg-[length:200%_200%]"
+              className="absolute inset-0 animate-gradient-move bg-size-[200%_200%]"
               style={{
                 background:
                   "linear-gradient(90deg, var(--brandColor), var(--brandAccent), var(--brandColor))",
@@ -86,15 +88,11 @@ export default function CoreServicesSection() {
             />
           </motion.div>
 
-          <p className="text-[var(--textLight)] max-w-3xl mx-auto mt-6">
+          <p className="text-(--textLight) max-w-3xl mx-auto mt-6">
             Experience healthcare that combines compassion, innovation, and
             precision. At White Cross Clinic, your well-being is our priority.
           </p>
         </motion.div>
-
-        {/* ===========================
-            SERVICES CARDS
-        ============================ */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
           {services.map((item) => {
             const Icon = item.icon;
@@ -105,29 +103,23 @@ export default function CoreServicesSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 className="relative p-8 bg-white rounded-xl shadow-md cursor-default transition-all duration-500 hover:shadow-lg"
               >
-                <div className="flex justify-center mb-4 text-[var(--brandColor)]">
+                <div className="flex justify-center mb-4 text-(--brandColor)">
                   <Icon size={38} />
                 </div>
 
-                <h3 className="text-lg font-semibold text-[var(--textDark)] mb-3">
+                <h3 className="text-lg font-semibold text-(--textDark) mb-3">
                   {item.title}
                 </h3>
 
-                <p className="text-sm text-[var(--textLight)] leading-relaxed">
+                <p className="text-sm text-(--textLight) leading-relaxed">
                   {item.description}
                 </p>
               </motion.div>
             );
           })}
         </div>
-
-        {/* ===========================
-            NEW TWO-COLUMN SECTION
-        ============================ */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          {/* LEFT COLUMN */}
-          <div className="bg-[var(--brandColorDark)] text-white rounded-xl shadow-[var(--shadowCard)]">
+          <div className="bg-(--brandColorDark) text-white rounded-xl shadow-(--shadowCard)">
             <h3 className="text-lg font-semibold px-6 py-4 border-b border-white/20">
               {leftColumn.title}
             </h3>
@@ -142,9 +134,7 @@ export default function CoreServicesSection() {
               </div>
             ))}
           </div>
-
-          {/* RIGHT COLUMN */}
-          <div className="bg-[var(--brandColorDark)] text-white rounded-xl shadow-[var(--shadowCard)]">
+          <div className="bg-(--brandColorDark) text-white rounded-xl shadow-(--shadowCard)">
             <h3 className="text-lg font-semibold px-6 py-4 border-b border-white/20">
               {rightColumn.title}
             </h3>
@@ -159,7 +149,6 @@ export default function CoreServicesSection() {
               </div>
             ))}
           </div>
-
         </div>
       </div>
     </section>

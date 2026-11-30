@@ -11,23 +11,30 @@ export default function PrescriptionUpload({ patientId }) {
   };
 
   return (
-    <div className="bg-white p-4 rounded-xl border border-[var(--borderLight)]">
-      <h3 className="text-lg font-semibold mb-3">Upload Prescription</h3>
+    <div className="rounded-xl border border-[var(--borderSoft)] bg-white p-5">
+      <h3 className="mb-4 text-base font-semibold text-[var(--textDark)]">Upload Prescription</h3>
 
-      <input
-        type="file"
-        accept="application/pdf"
-        onChange={(e) => setFile(e.target.files[0])}
-        className="mb-3 border border-[var(--brandColor)] p-2 rounded-lg w-full"
-      />
+      <label className="mb-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--borderSoft)] bg-[var(--bgLight)] px-4 py-8 text-center transition-colors hover:border-[var(--brandColor)] hover:bg-[var(--brandColorLight)]">
+        <UploadCloud size={28} className="text-[var(--brandColor)]" />
+        <span className="text-sm font-medium text-[var(--textDark)]">
+          {file ? file.name : "Choose a PDF prescription"}
+        </span>
+        <span className="text-xs text-[var(--textLight)]">PDF files only</span>
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={(e) => setFile(e.target.files[0])}
+          className="hidden"
+        />
+      </label>
 
       <button
         disabled={!file}
         onClick={uploadPrescription}
-        className={`w-full flex items-center justify-center gap-2 py-2 rounded-lg text-white transition ${
+        className={`flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition ${
           file
-            ? "bg-[var(--brandColor)] hover:bg-[var(--brandColorDark)]"
-            : "bg-gray-300 cursor-not-allowed"
+            ? "bg-[var(--brandColor)] text-white shadow-sm hover:bg-[var(--brandColorDark)]"
+            : "cursor-not-allowed bg-[var(--bgGray)] text-[var(--textMuted)]"
         }`}
       >
         <UploadCloud size={18} /> Upload Prescription
