@@ -21,6 +21,14 @@ function groupByAlphabet(items) {
 
   return groups;
 }
+
+// Same slug rule as the desktop menus (no leading/trailing "-")
+const slugify = (str) =>
+  str
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 const testItems = [
   "Allergies",
   "Allergen components",
@@ -149,19 +157,18 @@ const navLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Specialties", href: "/specialties", mega: "specialties" },
-  { label: "Top Services", href: "/topservices" },
-  { label: "Test", href: "/test", mega: "test" },
-  { label: "Resource", href: "/resource" },
-  { label: "Medical Topics", href: "/articles", mega: "articles" },
-  // { label: "Doctor", href: "/doctors", mega: "doctors" },
-  {
-    label: "Drips and Boosters",
-    href: "/drips-and-boosters",
-    mega: "drips-and-boosters",
-  },
-  // { label: "Order Kit", href: "/order-kits", dropdown: "orderkits" },
-  { label: "Online Shop", href: "/online-shop" },
+  { label: "Doctors", href: "/doctors", mega: "doctors" },
+  { label: "Book Appointment", href: "/appointment" },
+  { label: "Online Consultation", href: "/online-consultation" },
+  { label: "Shop", href: "/online-shop" },
+  { label: "Articles", href: "/articles", mega: "articles" },
   { label: "Contact", href: "/contact-us" },
+
+  // Removed from the header (pages still exist). Uncomment to bring them back:
+  // { label: "Top Services", href: "/topservices" },
+  // { label: "Test", href: "/test", mega: "test" },
+  // { label: "Drips and Boosters", href: "/drips-and-boosters", mega: "drips-and-boosters" },
+  // { label: "Order Kit", href: "/order-kits", dropdown: "orderkits" },
 ];
 
 export default function Navbar() {
@@ -169,13 +176,20 @@ export default function Navbar() {
   const [hoveredMenu, setHoveredMenu] = useState(null);
   const [hoveredDropdown, setHoveredDropdown] = useState(null);
   const { subcategories } = useCategory();
-  const doctorDepartments = subcategories?.map((cat) => {
+  const doctorDepartments = (subcategories || []).map((cat) => {
     return {
       name: cat.name,
       slug: cat?.category?.slug,
     };
   });
   const articleCategories = [...doctorDepartments];
+
+  // Doctors / Articles menus come from the API; don't open them while empty
+  const megaHasItems = (key) => {
+    if (key === "doctors") return doctorDepartments.length > 0;
+    if (key === "articles") return articleCategories.length > 0;
+    return true;
+  };
 
   const [isMegaHovered, setIsMegaHovered] = useState(false);
   const [isDropdownHovered, setIsDropdownHovered] = useState(false);
@@ -196,6 +210,46 @@ export default function Navbar() {
     setIsDropdownHovered(false);
   };
 
+  // Sub links for the mobile menu: always { label, href }
+  const getMobileSubItems = (item) => {
+    if (item.mega === "doctors")
+      return doctorDepartments.map((d) => ({
+        label: d.name,
+        href: `/doctors/${d.slug}`,
+      }));
+    if (item.mega === "articles")
+      return articleCategories.map((c) => ({
+        label: c.name,
+        href: `/articles/${c.slug}`,
+      }));
+    if (item.mega === "specialties")
+      return testItems.map((t) => ({
+        label: t,
+        href: `/specialties/${slugify(t)}`,
+      }));
+    if (item.mega === "patients")
+      return patientMenuItems.map((p) => ({
+        label: p,
+        href: `/specialties/${slugify(p)}`,
+      }));
+    if (item.mega === "test")
+      return testMegaMenu.map((t) => ({
+        label: t,
+        href: `/test/${slugify(t)}`,
+      }));
+    if (item.mega === "drips-and-boosters")
+      return allServices.map((s) => ({
+        label: s.name,
+        href: `/drips-and-boosters/${s.slug || slugify(s.name)}`,
+      }));
+    if (item.dropdown === "orderkits")
+      return orderKitsDropdown.map((o) => ({
+        label: o,
+        href: `/order-kits/${slugify(o)}`,
+      }));
+    return [];
+  };
+
   return (
     <nav className="fixed md:top-8 top-0 left-0 w-full z-50 bg-white shadow-md">
       <div className="h-[90px] flex items-center">
@@ -203,87 +257,97 @@ export default function Navbar() {
           <Link href="/" className="flex items-center" onClick={closeAllMenus}>
             <Image src="/logos/navLogo.png" width={75} height={75} alt="logo" />
           </Link>
-          <div className="hidden md:flex items-center gap-4 text-[16px] relative">
-            {navLinks.map((item, idx) => (
-              <div
-                key={idx}
-                className="relative"
-                onMouseEnter={() => {
-                  clearTimeout(hoverTimeout.current);
+          <div className="hidden xl:flex items-center text-[15px] relative whitespace-nowrap">
+            <div className="flex items-center gap-0.5 2xl:gap-1">
+              {navLinks.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="relative"
+                  onMouseEnter={() => {
+                    clearTimeout(hoverTimeout.current);
 
-                  if (item.mega) {
-                    setHoveredMenu(item.mega);
-                    setHoveredDropdown(null);
-                  }
+                    if (item.mega && megaHasItems(item.mega)) {
+                      setHoveredMenu(item.mega);
+                      setHoveredDropdown(null);
+                    }
 
-                  if (item.dropdown) {
-                    setHoveredDropdown(item.dropdown);
-                    setHoveredMenu(null);
-                  }
-                }}
-                onMouseLeave={() => {
-                  hoverTimeout.current = setTimeout(() => {
-                    if (!isMegaHovered && !isDropdownHovered) closeAllMenus();
-                  }, 200);
-                }}
-              >
-                <Link
-                  href={item.href}
-                  onClick={closeAllMenus}
-                  className={`pb-1 flex items-center gap-1 font-medium transition ${
-                    isActive(item.href)
-                      ? "text-[var(--brandColor)] font-semibold"
-                      : "text-gray-700 hover:text-[var(--brandColor)]"
-                  }`}
+                    if (item.dropdown) {
+                      setHoveredDropdown(item.dropdown);
+                      setHoveredMenu(null);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    hoverTimeout.current = setTimeout(() => {
+                      if (!isMegaHovered && !isDropdownHovered) closeAllMenus();
+                    }, 200);
+                  }}
                 >
-                  {item.label}
-                  {(item.mega || item.dropdown) && <ChevronDown size={16} />}
-                </Link>
-                {item.dropdown && (
-                  <AnimatePresence>
-                    {hoveredDropdown === "orderkits" && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        onMouseEnter={() => setIsDropdownHovered(true)}
-                        onMouseLeave={() => {
-                          setIsDropdownHovered(false);
-                          setTimeout(() => setHoveredDropdown(null), 150);
-                        }}
-                        className="
-              hidden md:block absolute z-[999]
+                  <Link
+                    href={item.href}
+                    onClick={closeAllMenus}
+                    className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 font-medium transition-colors 2xl:px-3.5 ${
+                      isActive(item.href)
+                        ? "bg-[var(--brandColorLight)] font-semibold text-[var(--brandColor)]"
+                        : "text-gray-700 hover:bg-[var(--bgGray)] hover:text-[var(--brandColor)]"
+                    }`}
+                  >
+                    {item.label}
+                    {((item.mega && megaHasItems(item.mega)) ||
+                      item.dropdown) && <ChevronDown size={16} />}
+                  </Link>
+                  {item.dropdown && (
+                    <AnimatePresence>
+                      {hoveredDropdown === "orderkits" && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 10 }}
+                          onMouseEnter={() => setIsDropdownHovered(true)}
+                          onMouseLeave={() => {
+                            setIsDropdownHovered(false);
+                            setTimeout(() => setHoveredDropdown(null), 150);
+                          }}
+                          className="
+              hidden xl:block absolute z-[999]
               bg-white shadow-lg border border-gray-200
               rounded-lg py-3 w-64
               left-0 top-14
             "
-                      >
-                        {orderKitsDropdown?.map((item, i) => (
-                          <Link
-                            key={i}
-                            href={`/order-kits/${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                            onClick={closeAllMenus}
-                            className="
+                        >
+                          {orderKitsDropdown?.map((item, i) => (
+                            <Link
+                              key={i}
+                              href={`/order-kits/${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                              onClick={closeAllMenus}
+                              className="
                   block px-4 py-2 text-[var(--textDark)]
                   hover:bg-[var(--brandColorLight)]
                   hover:text-[var(--brandColor)]
                   transition
                 "
-                          >
-                            {item}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
-            ))}
+                            >
+                              {item}
+                            </Link>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  )}
+                </div>
+              ))}
+            </div>
 
-            <NavButton />
+            {/* Divider + auth buttons, kept apart from the menu links */}
+            <div className="ml-4 border-l border-[var(--borderLight)] pl-4 2xl:ml-6 2xl:pl-6">
+              <NavButton />
+            </div>
           </div>
 
-          <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+          <button
+            className="xl:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+          >
             {isOpen ? <X /> : <Menu />}
           </button>
         </div>
@@ -304,7 +368,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             className="
-              hidden md:block absolute left-0 w-full 
+              hidden xl:block absolute left-0 w-full 
               bg-[var(--brandColorLight)]
               py-10 shadow-lg max-h-[80vh] overflow-y-auto
             "
@@ -440,22 +504,15 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
-            className="md:hidden bg-white shadow-lg px-6 py-4 space-y-4"
+            className="xl:hidden bg-white shadow-lg px-6 py-4 space-y-4 max-h-[calc(100vh-130px)] overflow-y-auto"
           >
             {navLinks.map((item, idx) => {
-              const slugify = (str) =>
-                str.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+              const subItems = getMobileSubItems(item);
+              const hasSub = subItems.length > 0;
 
               return (
                 <div key={idx}>
                   <div
-                    onClick={() =>
-                      item.mega || item.dropdown
-                        ? setMobileDropdown(
-                            mobileDropdown === item.label ? null : item.label,
-                          )
-                        : setIsOpen(false)
-                    }
                     className={`flex justify-between items-center text-lg font-medium ${
                       isActive(item.href)
                         ? "text-[var(--brandColor)]"
@@ -464,6 +521,7 @@ export default function Navbar() {
                   >
                     <Link
                       href={item.href}
+                      className="flex-1"
                       onClick={() => {
                         closeAllMenus();
                         setIsOpen(false);
@@ -472,41 +530,42 @@ export default function Navbar() {
                       {item.label}
                     </Link>
 
-                    {(item.mega || item.dropdown) && <ChevronDown size={18} />}
+                    {hasSub && (
+                      <button
+                        type="button"
+                        aria-label={`Toggle ${item.label} menu`}
+                        onClick={() =>
+                          setMobileDropdown(
+                            mobileDropdown === item.label ? null : item.label,
+                          )
+                        }
+                        className="p-1"
+                      >
+                        <ChevronDown
+                          size={18}
+                          className={`transition-transform ${
+                            mobileDropdown === item.label ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    )}
                   </div>
 
-                  {mobileDropdown === item.label && (
+                  {hasSub && mobileDropdown === item.label && (
                     <div className="ml-4 mt-2 space-y-2 max-h-64 overflow-y-auto pr-2">
-                      {(item.mega === "doctors"
-                        ? doctorDepartments
-                        : item.mega === "specialties"
-                          ? testItems
-                          : item.mega === "articles"
-                            ? articleCategories
-                            : item.mega === "patients"
-                              ? patientMenuItems
-                              : item.mega === "test"
-                                ? testMegaMenu
-                                : item.mega === "drips-and-boosters"
-                                  ? allServices.map((s) => s.name)
-                                  : item.dropdown === "orderkits"
-                                    ? orderKitsDropdown
-                                    : []
-                      ).map((sub, i) =>
-                        typeof sub === "string" ? (
-                          <Link
-                            key={i}
-                            href={`/${item.mega}/${slugify(sub)}`}
-                            onClick={() => {
-                              closeAllMenus();
-                              setIsOpen(false);
-                            }}
-                            className="block text-gray-600 text-sm py-1"
-                          >
-                            {sub}
-                          </Link>
-                        ) : null,
-                      )}
+                      {subItems.map((sub, i) => (
+                        <Link
+                          key={i}
+                          href={sub.href}
+                          onClick={() => {
+                            closeAllMenus();
+                            setIsOpen(false);
+                          }}
+                          className="block text-gray-600 text-sm py-1"
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
                     </div>
                   )}
                 </div>

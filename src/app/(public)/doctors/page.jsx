@@ -4,50 +4,63 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCategory } from "@/hooks/useCategory";
 
-// 🩵 Mock Department Data
-const doctorCategories = [
+// 🩵 Mock Department Data (demo fallback)
+const mockDoctorCategories = [
   {
     name: "Cardiology",
     slug: "cardiology",
-    description: "Heart and vascular health specialists focused on prevention, diagnosis, and treatment.",
+    description:
+      "Heart and vascular health specialists focused on prevention, diagnosis, and treatment.",
     image: "/images/cardiology.jpg",
   },
   {
     name: "Neurology",
     slug: "neurology",
-    description: "Experts in brain, spinal, and nervous system conditions, from migraines to movement disorders.",
+    description:
+      "Experts in brain, spinal, and nervous system conditions, from migraines to movement disorders.",
     image: "/images/neurology.jpg",
   },
   {
     name: "Pediatrics",
     slug: "pediatrics",
-    description: "Compassionate care for children, infants, and adolescents with a focus on lifelong wellness.",
+    description:
+      "Compassionate care for children, infants, and adolescents with a focus on lifelong wellness.",
     image: "/images/pediatrics.jpg",
   },
   {
     name: "Orthopedics",
     slug: "orthopedics",
-    description: "Specialists in bones, joints, and muscular health to restore movement and strength.",
+    description:
+      "Specialists in bones, joints, and muscular health to restore movement and strength.",
     image: "/images/ophthalmology.jpg",
   },
   {
     name: "Endocrinology",
     slug: "endocrinology",
-    description: "Hormone and metabolism experts managing diabetes, thyroid, and other gland disorders.",
+    description:
+      "Hormone and metabolism experts managing diabetes, thyroid, and other gland disorders.",
     image: "/images/hepatology.jpg",
   },
 ];
 
 export default function DoctorCategoriesPage() {
-  const { categories, catLoading } = useCategory()
-    const doctorCategories = categories.map(category => {
-      return {
-        slug: category.slug,
-        name: category.name,
-        description: category.description,
-        image: category.thumbnail
-      }
-    })
+  const { categories, catLoading } = useCategory();
+
+  const apiCategories = (categories || []).map((category) => {
+    return {
+      slug: category.slug,
+      name: category.name,
+      description: category.description,
+      image: category.thumbnail,
+    };
+  });
+
+  // Use demo data only when the API finished loading and returned nothing
+  const doctorCategories =
+    apiCategories.length > 0 || catLoading
+      ? apiCategories
+      : mockDoctorCategories;
+
   return (
     <section className="py-20 pt-48 bg-[var(--bgLight)] min-h-screen">
       <div className="container mx-auto px-6 md:px-12">
@@ -62,7 +75,8 @@ export default function DoctorCategoriesPage() {
             Our Medical Departments
           </motion.h1>
           <p className="text-[var(--textLight)] mt-3 max-w-3xl mx-auto">
-            Explore our expert departments and meet doctors who provide advanced, patient-focused care.
+            Explore our expert departments and meet doctors who provide
+            advanced, patient-focused care.
           </p>
         </div>
 

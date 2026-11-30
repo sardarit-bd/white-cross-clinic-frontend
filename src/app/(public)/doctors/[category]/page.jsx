@@ -8,7 +8,12 @@ import { useParams } from "next/navigation";
 import AlphabetFilter from "@/components/shared/AlphabetFilter";
 import { useCategory } from "@/hooks/useCategory";
 import { useDoctorsBySubDept } from "@/hooks/useUser";
+import {
+  demoSubcategoriesByCategory,
+  demoDoctorsBySub,
+} from "@/lib/doctorsDemo";
 
+const EMPTY_LIST = [];
 
 /* ----------------------------------------------
    🔹 Page Component
@@ -16,31 +21,57 @@ import { useDoctorsBySubDept } from "@/hooks/useUser";
 export default function DoctorsByCategoryPage() {
   const params = useParams();
   const category = params?.category || "cardiology";
-  const { subcategories } = useCategory();
-  const filteredSubCategory = subcategories.filter(sub => sub?.category?.slug === category)
-  const [filteredDoctors, setFilteredDoctors] = useState([])
-  const [activeLetter, setActiveLetter] = useState("all")
+  const { subcategories: apiSubcategories = [], catLoading } = useCategory();
 
+  // Demo fallback: only when the API finished loading and returned nothing
+  const subcategories =
+    apiSubcategories.length > 0 || catLoading
+      ? apiSubcategories
+      : demoSubcategoriesByCategory[category] || EMPTY_LIST;
 
-  const [selectedSub, setSelectedSub] = useState(filteredSubCategory[0]?.name || "");
+  const filteredSubCategory = subcategories.filter(
+    (sub) => sub?.category?.slug === category,
+  );
+  const [filteredDoctors, setFilteredDoctors] = useState([]);
+  const [activeLetter, setActiveLetter] = useState("all");
+
+  const [selectedSub, setSelectedSub] = useState(
+    filteredSubCategory[0]?.name || "",
+  );
 
   const activeSubcategory =
     filteredSubCategory.find((s) => s.name === selectedSub) || subcategories[0];
 
-  const { data: doctors = [] } = useDoctorsBySubDept(activeSubcategory?._id)
+  // Select the first sub-specialty once the list is available
+  useEffect(() => {
+    if (!selectedSub && filteredSubCategory.length > 0) {
+      setSelectedSub(filteredSubCategory[0].name);
+    }
+  }, [selectedSub, filteredSubCategory]);
+
+  const { data: apiDoctors = [] } = useDoctorsBySubDept(activeSubcategory?._id);
+
+  // Demo fallback: only when the API returned no doctors
+  const doctors =
+    apiDoctors.length > 0
+      ? apiDoctors
+      : demoDoctorsBySub[activeSubcategory?._id] || EMPTY_LIST;
 
   const categoryTitle =
     category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
 
-
   useEffect(() => {
-    if (activeLetter?.toLowerCase() === 'all') {
-      setFilteredDoctors(doctors)
+    if (activeLetter?.toLowerCase() === "all") {
+      setFilteredDoctors(doctors);
     } else {
-      const filters = doctors?.filter(doc => doc?.user?.name?.charAt(0)?.toLowerCase() === activeLetter?.toLowerCase())
-      setFilteredDoctors(filters)
+      const filters = doctors?.filter(
+        (doc) =>
+          doc?.user?.name?.charAt(0)?.toLowerCase() ===
+          activeLetter?.toLowerCase(),
+      );
+      setFilteredDoctors(filters);
     }
-  }, [activeLetter, activeSubcategory, doctors])
+  }, [activeLetter, activeSubcategory, doctors]);
   return (
     <section className="py-20 pt-48 bg-[var(--bgLight)] min-h-screen">
       <div className="container mx-auto px-6 md:px-12">
@@ -83,10 +114,11 @@ export default function DoctorsByCategoryPage() {
                 <li key={i}>
                   <button
                     onClick={() => setSelectedSub(sub.name)}
-                    className={`w-full text-left p-3 rounded-lg transition-all duration-200 ${selectedSub === sub.name
-                      ? "bg-[var(--brandColor)] text-white font-medium"
-                      : "hover:bg-[var(--brandColorLight)] text-[var(--textDark)]"
-                      }`}
+                    className={`w-full text-left p-3 rounded-lg transition-all duration-200 ${
+                      selectedSub === sub.name
+                        ? "bg-[var(--brandColor)] text-white font-medium"
+                        : "hover:bg-[var(--brandColorLight)] text-[var(--textDark)]"
+                    }`}
                   >
                     {sub.name}
                   </button>

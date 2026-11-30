@@ -30,8 +30,19 @@ const doctors = [
     title: "Neurosurgeon",
     image: "/images/doctor4.jpg",
   },
+  {
+    id: "emily-carter",
+    name: "Dr. Emily Carter",
+    title: "Pediatrician",
+    image: "/images/doctor2.jpg",
+  },
+  {
+    id: "michael-brown",
+    name: "Dr. Michael Brown",
+    title: "Orthopedic Surgeon",
+    image: "/images/doctor1.jpg",
+  },
 ];
-
 export default function DoctorsSection() {
   return (
     <section className="py-20 bg-[var(--bgLight)]">
