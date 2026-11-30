@@ -46,13 +46,22 @@ export default function NavButton() {
           </motion.button>
         </>
       ) : (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="px-5 py-2 rounded-md font-medium border border-(--brandColor) text-(--brandColor) bg-white shadow-sm hover:bg-[var(--brandColorLight)] transition"
-        >
-          <Link href="/login">Login</Link>
-        </motion.button>
+        <>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="px-5 py-2 rounded-md font-medium border border-(--brandColor) text-(--brandColor) bg-white shadow-sm hover:bg-[var(--brandColorLight)] transition"
+          >
+            <Link href="/login">Login</Link>
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="px-5 py-2 rounded-md font-medium border border-(--brandColor) bg-(--brandColor) text-white shadow-sm hover:bg-[var(--brandColorDark)] transition"
+          >
+            <Link href="/register">Register</Link>
+          </motion.button>
+        </>
       )}
     </div>
   );
