@@ -7,7 +7,6 @@ export default function TrustedDoctorsSection() {
     <section className="py-20 bg-[var(--bgLight)]">
       <div className="container mx-auto px-6 md:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-
           {/* LEFT TEXT CONTENT */}
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-[var(--brandColor)] mb-6 leading-snug">
@@ -48,7 +47,6 @@ export default function TrustedDoctorsSection() {
               />
             </div>
           </div>
-
         </div>
       </div>
     </section>

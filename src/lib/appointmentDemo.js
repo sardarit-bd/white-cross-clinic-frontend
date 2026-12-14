@@ -10,7 +10,8 @@ export const demoAppointmentCategories = [
   {
     _id: "cardiology",
     name: "Cardiology",
-    description: "Heart and vascular health specialists focused on prevention, diagnosis, and treatment.",
+    description:
+      "Heart and vascular health specialists focused on prevention, diagnosis, and treatment.",
     image: "/images/cardiology.jpg",
   },
   {
@@ -34,7 +35,8 @@ export const demoAppointmentCategories = [
   {
     _id: "endocrinology",
     name: "Endocrinology",
-    description: "Hormone and metabolism experts managing diabetes and thyroid disorders.",
+    description:
+      "Hormone and metabolism experts managing diabetes and thyroid disorders.",
     image: "/images/hepatology.jpg",
   },
 ];

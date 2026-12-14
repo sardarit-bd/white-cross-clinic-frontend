@@ -17,13 +17,15 @@ export const demoArticleCategories = [
   {
     slug: "pediatrics",
     name: "Pediatrics",
-    description: "Child health, nutrition, and development guidance for every stage.",
+    description:
+      "Child health, nutrition, and development guidance for every stage.",
     image: "/images/pediatrics.jpg",
   },
   {
     slug: "orthopedics",
     name: "Orthopedics",
-    description: "Bone, joint, and muscle care to keep you moving with confidence.",
+    description:
+      "Bone, joint, and muscle care to keep you moving with confidence.",
     image: "/images/ophthalmology.jpg",
   },
   {
@@ -85,7 +87,9 @@ Object.values(demoSubcategoriesByCategory)
         description,
         image: ARTICLE_IMAGES[idx % ARTICLE_IMAGES.length],
         user: { name: AUTHORS[idx % AUTHORS.length] },
-        createdAt: new Date(Date.UTC(2026, 10, 28 - (idx % 20), 12)).toISOString(),
+        createdAt: new Date(
+          Date.UTC(2026, 10, 28 - (idx % 20), 12),
+        ).toISOString(),
         readTime: 3 + (idx % 5),
       };
     });

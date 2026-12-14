@@ -77,7 +77,9 @@ export function CartProvider({ children }) {
 
   const updateQty = useCallback((id, qty) => {
     const next = Math.max(1, Math.min(qty, MAX_QTY));
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: next } : i)));
+    setItems((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, qty: next } : i)),
+    );
   }, []);
 
   const removeItem = useCallback((id) => {
@@ -111,7 +113,15 @@ export function CartProvider({ children }) {
       toggleWishlist,
       isWished,
     }),
-    [items, addItem, updateQty, removeItem, clearCart, toggleWishlist, isWished],
+    [
+      items,
+      addItem,
+      updateQty,
+      removeItem,
+      clearCart,
+      toggleWishlist,
+      isWished,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

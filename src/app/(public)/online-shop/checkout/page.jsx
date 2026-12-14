@@ -41,7 +41,15 @@ function validate(form) {
   return errors;
 }
 
-function Field({ label, name, form, errors, onChange, type = "text", className = "" }) {
+function Field({
+  label,
+  name,
+  form,
+  errors,
+  onChange,
+  type = "text",
+  className = "",
+}) {
   return (
     <div className={className}>
       <label
@@ -57,7 +65,9 @@ function Field({ label, name, form, errors, onChange, type = "text", className =
         value={form[name]}
         onChange={onChange}
         className={`w-full rounded-lg border bg-[var(--bgLight)] px-3 py-3 text-sm text-[var(--textDark)] outline-none focus:border-[var(--brandColor)] ${
-          errors[name] ? "border-[var(--brandRed)]" : "border-[var(--borderSoft)]"
+          errors[name]
+            ? "border-[var(--brandRed)]"
+            : "border-[var(--borderSoft)]"
         }`}
       />
       {errors[name] && (
@@ -104,13 +114,17 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen bg-[var(--bgLight)] px-4 pt-48 pb-24">
         <div className="container mx-auto max-w-2xl rounded-2xl border border-[var(--borderLight)] bg-white p-8 text-center shadow-[var(--shadowCard)]">
-          <CheckCircle2 size={48} className="mx-auto text-[var(--brandColor)]" />
+          <CheckCircle2
+            size={48}
+            className="mx-auto text-[var(--brandColor)]"
+          />
           <h1 className="mt-4 text-3xl font-extrabold text-[var(--textDark)]">
             Order Placed
           </h1>
           <p className="mt-2 text-sm text-[var(--textLight)]">
             Thank you, {order.customer.firstName}. Your order number is{" "}
-            <span className="font-bold text-[var(--textDark)]">{order.id}</span>.
+            <span className="font-bold text-[var(--textDark)]">{order.id}</span>
+            .
           </p>
 
           <div className="mt-6 divide-y divide-[var(--borderSoft)] border-y border-[var(--borderSoft)] text-left text-sm">
@@ -160,7 +174,9 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-[var(--bgLight)] px-4 pt-48 pb-24">
       <div className="container mx-auto">
-        <h1 className="text-3xl font-extrabold text-[var(--textDark)]">Checkout</h1>
+        <h1 className="text-3xl font-extrabold text-[var(--textDark)]">
+          Checkout
+        </h1>
 
         <form
           onSubmit={handleSubmit}
@@ -172,14 +188,66 @@ export default function CheckoutPage() {
               Delivery Details
             </h2>
             <div className="grid gap-5 md:grid-cols-2">
-              <Field label="First name" name="firstName" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Last name" name="lastName" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Email" name="email" type="email" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Phone" name="phone" type="tel" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Address" name="address" form={form} errors={errors} onChange={handleChange} className="md:col-span-2" />
-              <Field label="City" name="city" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Postcode" name="postcode" form={form} errors={errors} onChange={handleChange} />
-              <Field label="Country" name="country" form={form} errors={errors} onChange={handleChange} className="md:col-span-2" />
+              <Field
+                label="First name"
+                name="firstName"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Last name"
+                name="lastName"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Email"
+                name="email"
+                type="email"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Phone"
+                name="phone"
+                type="tel"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Address"
+                name="address"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+                className="md:col-span-2"
+              />
+              <Field
+                label="City"
+                name="city"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Postcode"
+                name="postcode"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+              />
+              <Field
+                label="Country"
+                name="country"
+                form={form}
+                errors={errors}
+                onChange={handleChange}
+                className="md:col-span-2"
+              />
               <div className="md:col-span-2">
                 <label
                   htmlFor="notes"
@@ -200,13 +268,21 @@ export default function CheckoutPage() {
           </div>
 
           <aside className="h-fit rounded-2xl border border-[var(--borderLight)] bg-white p-6 shadow-[var(--shadowCard)]">
-            <h2 className="text-lg font-bold text-[var(--textDark)]">Order Summary</h2>
+            <h2 className="text-lg font-bold text-[var(--textDark)]">
+              Order Summary
+            </h2>
 
             <div className="mt-4 divide-y divide-[var(--borderSoft)]">
               {items.map((item) => (
                 <div key={item.id} className="flex items-center gap-3 py-3">
                   <div className="relative h-14 w-16 shrink-0 overflow-hidden bg-[var(--bgLight)]">
-                    <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" />
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
                   </div>
                   <div className="flex-1 text-sm text-[var(--textDark)]">
                     <p>{item.name}</p>

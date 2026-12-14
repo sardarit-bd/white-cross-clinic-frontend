@@ -2,7 +2,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronRight, Clock, FileText } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronRight,
+  Clock,
+  FileText,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import ArticleSearchBar from "@/components/modules/articles/ArticleSearchBar";
 import AlphabetFilter from "@/components/shared/AlphabetFilter";
@@ -32,7 +38,7 @@ export default function CategoryArticlesPage() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSubcategory, setSelectedSubcategory] = useState("");
-  const [activeLetter, setActiveLetter] = useState('All')
+  const [activeLetter, setActiveLetter] = useState("All");
 
   const category = params?.category || "cardiology";
 
@@ -44,9 +50,7 @@ export default function CategoryArticlesPage() {
 
   // Filter subcategories by category slug
   const filteredSubs = useMemo(() => {
-    return subcategories.filter(
-      (sub) => sub?.category?.slug === category
-    );
+    return subcategories.filter((sub) => sub?.category?.slug === category);
   }, [subcategories, category]);
 
   // Set default selected subcategory AFTER data loads
@@ -64,7 +68,9 @@ export default function CategoryArticlesPage() {
     );
   }, [filteredSubs, selectedSubcategory]);
 
-  const { data: apiNews, isLoading } = useNewsBySubCategory(activeSubcategory?._id);
+  const { data: apiNews, isLoading } = useNewsBySubCategory(
+    activeSubcategory?._id,
+  );
 
   // Demo fallback: only when the API returned no articles
   const news =
@@ -73,8 +79,7 @@ export default function CategoryArticlesPage() {
       : demoArticlesBySub[activeSubcategory?._id] || EMPTY_LIST;
 
   const categoryTitle =
-    category.charAt(0).toUpperCase() +
-    category.slice(1).toLowerCase();
+    category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
 
   // Letter filter + search
   const filteredNews = useMemo(() => {
@@ -96,10 +101,11 @@ export default function CategoryArticlesPage() {
       <section className="py-20 pt-48 bg-[var(--bgLight)] min-h-screen">
         <div className="container mx-auto px-6 md:px-12">
           {catLoading ? (
-            <p className="text-center text-[var(--textLight)]">Loading articles...</p>
+            <p className="text-center text-[var(--textLight)]">
+              Loading articles...
+            </p>
           ) : (
             <div className="flex flex-col items-center justify-center py-16 px-6 bg-gray-50 rounded-2xl border border-dashed border-gray-300 text-center">
-
               {/* Icon */}
               <div className="w-16 h-16 flex items-center justify-center rounded-full bg-white shadow">
                 <svg
@@ -191,13 +197,16 @@ export default function CategoryArticlesPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedSubcategory(sub.name)}
-                    className={`w-full flex items-center justify-between text-left p-3 rounded-lg transition-all duration-200 ${activeSubcategory?.name === sub.name
-                      ? "bg-[var(--brandColor)] text-white font-medium"
-                      : "hover:bg-[var(--brandColorLight)] text-[var(--textDark)]"
-                      }`}
+                    className={`w-full flex items-center justify-between text-left p-3 rounded-lg transition-all duration-200 ${
+                      activeSubcategory?.name === sub.name
+                        ? "bg-[var(--brandColor)] text-white font-medium"
+                        : "hover:bg-[var(--brandColorLight)] text-[var(--textDark)]"
+                    }`}
                   >
                     <span>{sub.name}</span>
-                    {activeSubcategory?.name === sub.name && <ChevronRight size={16} />}
+                    {activeSubcategory?.name === sub.name && (
+                      <ChevronRight size={16} />
+                    )}
                   </button>
                 </li>
               ))}
@@ -213,10 +222,11 @@ export default function CategoryArticlesPage() {
                   type="button"
                   key={i}
                   onClick={() => setSelectedSubcategory(sub.name)}
-                  className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition ${activeSubcategory?.name === sub.name
-                    ? "bg-[var(--brandColor)] text-white border-[var(--brandColor)]"
-                    : "bg-white text-[var(--textDark)] border-gray-200 hover:border-[var(--brandColor)]"
-                    }`}
+                  className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition ${
+                    activeSubcategory?.name === sub.name
+                      ? "bg-[var(--brandColor)] text-white border-[var(--brandColor)]"
+                      : "bg-white text-[var(--textDark)] border-gray-200 hover:border-[var(--brandColor)]"
+                  }`}
                 >
                   {sub.name}
                 </button>
@@ -235,7 +245,8 @@ export default function CategoryArticlesPage() {
               </motion.h2>
               {!isLoading && (
                 <span className="text-sm text-[var(--textLight)]">
-                  {filteredNews.length} {filteredNews.length === 1 ? "article" : "articles"}
+                  {filteredNews.length}{" "}
+                  {filteredNews.length === 1 ? "article" : "articles"}
                 </span>
               )}
             </div>
@@ -267,7 +278,8 @@ export default function CategoryArticlesPage() {
                   No articles found
                 </h3>
                 <p className="mt-2 text-sm text-[var(--textLight)] max-w-sm">
-                  Try another topic, change the letter filter, or clear your search.
+                  Try another topic, change the letter filter, or clear your
+                  search.
                 </p>
               </div>
             ) : (
@@ -295,7 +307,8 @@ export default function CategoryArticlesPage() {
                       <div className="flex items-center gap-4 text-xs text-[var(--textLight)] mb-3">
                         {formatDate(article.createdAt) && (
                           <span className="inline-flex items-center gap-1">
-                            <CalendarDays size={14} /> {formatDate(article.createdAt)}
+                            <CalendarDays size={14} />{" "}
+                            {formatDate(article.createdAt)}
                           </span>
                         )}
                         {article.readTime && (

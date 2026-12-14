@@ -1,7 +1,29 @@
 import { useAuthContext } from "@/providers/AuthProvider";
 
 export const useAuth = () => {
-  const { user, loading, login, demoLogin, logout, register, sendResetPassword, resetPassword, getProfile, sendContactEmail } = useAuthContext();
+  const {
+    user,
+    loading,
+    login,
+    demoLogin,
+    logout,
+    register,
+    sendResetPassword,
+    resetPassword,
+    getProfile,
+    sendContactEmail,
+  } = useAuthContext();
 
-  return { user, loading, login, demoLogin, logout, register, sendResetPassword, resetPassword, getProfile, sendContactEmail };
+  return {
+    user,
+    loading,
+    login,
+    demoLogin,
+    logout,
+    register,
+    sendResetPassword,
+    resetPassword,
+    getProfile,
+    sendContactEmail,
+  };
 };

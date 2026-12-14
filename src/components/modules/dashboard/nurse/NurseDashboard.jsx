@@ -13,41 +13,163 @@ import {
 } from "lucide-react";
 
 const stats = [
-  { title: "Assigned Patients", value: 42, color: "var(--brandColor)", icon: Users },
-  { title: "Pending Observations", value: 14, color: "var(--brandAccent)", icon: HeartPulse },
-  { title: "Medications", value: 9, color: "var(--brandColorDark)", icon: Pill },
+  {
+    title: "Assigned Patients",
+    value: 42,
+    color: "var(--brandColor)",
+    icon: Users,
+  },
+  {
+    title: "Pending Observations",
+    value: 14,
+    color: "var(--brandAccent)",
+    icon: HeartPulse,
+  },
+  {
+    title: "Medications",
+    value: 9,
+    color: "var(--brandColorDark)",
+    icon: Pill,
+  },
   { title: "Wound Care", value: 5, color: "#f59e0b", icon: Bandage },
   { title: "Alerts", value: 3, color: "var(--brandRed)", icon: AlertTriangle },
 ];
 
 const quickActions = [
-  { title: "Record Observations", href: "/dashboard/nurse/vitals", icon: HeartPulse },
+  {
+    title: "Record Observations",
+    href: "/dashboard/nurse/vitals",
+    icon: HeartPulse,
+  },
   { title: "Update Vitals", href: "/dashboard/nurse/vitals", icon: Activity },
-  { title: "Medication Tasks", href: "/dashboard/nurse/medications", icon: Pill },
-  { title: "Care Plans", href: "/dashboard/nurse/care-plans", icon: ClipboardList },
+  {
+    title: "Medication Tasks",
+    href: "/dashboard/nurse/medications",
+    icon: Pill,
+  },
+  {
+    title: "Care Plans",
+    href: "/dashboard/nurse/care-plans",
+    icon: ClipboardList,
+  },
   { title: "Escalate Concern", href: "/dashboard/nurse/messages", icon: Siren },
 ];
 
 const monitoringBoard = [
-  { id: 1, patient: "Mohamed Ali", bed: "A-01", hr: 78, bp: "120/80", temp: "36.8", spo2: 98, status: "stable" },
-  { id: 2, patient: "Sarah Khan", bed: "A-04", hr: 96, bp: "135/88", temp: "37.9", spo2: 95, status: "watch" },
-  { id: 3, patient: "John Carter", bed: "B-02", hr: 112, bp: "150/95", temp: "38.6", spo2: 91, status: "critical" },
-  { id: 4, patient: "Emily Brown", bed: "B-05", hr: 72, bp: "118/76", temp: "36.6", spo2: 99, status: "stable" },
-  { id: 5, patient: "Ahmed Hassan", bed: "C-03", hr: 88, bp: "128/84", temp: "37.2", spo2: 97, status: "watch" },
+  {
+    id: 1,
+    patient: "Mohamed Ali",
+    bed: "A-01",
+    hr: 78,
+    bp: "120/80",
+    temp: "36.8",
+    spo2: 98,
+    status: "stable",
+  },
+  {
+    id: 2,
+    patient: "Sarah Khan",
+    bed: "A-04",
+    hr: 96,
+    bp: "135/88",
+    temp: "37.9",
+    spo2: 95,
+    status: "watch",
+  },
+  {
+    id: 3,
+    patient: "John Carter",
+    bed: "B-02",
+    hr: 112,
+    bp: "150/95",
+    temp: "38.6",
+    spo2: 91,
+    status: "critical",
+  },
+  {
+    id: 4,
+    patient: "Emily Brown",
+    bed: "B-05",
+    hr: 72,
+    bp: "118/76",
+    temp: "36.6",
+    spo2: 99,
+    status: "stable",
+  },
+  {
+    id: 5,
+    patient: "Ahmed Hassan",
+    bed: "C-03",
+    hr: 88,
+    bp: "128/84",
+    temp: "37.2",
+    spo2: 97,
+    status: "watch",
+  },
 ];
 
 const medicationTasks = [
-  { id: 1, time: "09:00 AM", patient: "Mohamed Ali", drug: "Amoxicillin", dose: "500 mg", status: "given" },
-  { id: 2, time: "10:30 AM", patient: "Sarah Khan", drug: "Paracetamol", dose: "1 g", status: "due" },
-  { id: 3, time: "11:00 AM", patient: "John Carter", drug: "Insulin", dose: "10 units", status: "due" },
-  { id: 4, time: "12:00 PM", patient: "Emily Brown", drug: "Ibuprofen", dose: "400 mg", status: "upcoming" },
-  { id: 5, time: "01:30 PM", patient: "Ahmed Hassan", drug: "Metformin", dose: "850 mg", status: "upcoming" },
+  {
+    id: 1,
+    time: "09:00 AM",
+    patient: "Mohamed Ali",
+    drug: "Amoxicillin",
+    dose: "500 mg",
+    status: "given",
+  },
+  {
+    id: 2,
+    time: "10:30 AM",
+    patient: "Sarah Khan",
+    drug: "Paracetamol",
+    dose: "1 g",
+    status: "due",
+  },
+  {
+    id: 3,
+    time: "11:00 AM",
+    patient: "John Carter",
+    drug: "Insulin",
+    dose: "10 units",
+    status: "due",
+  },
+  {
+    id: 4,
+    time: "12:00 PM",
+    patient: "Emily Brown",
+    drug: "Ibuprofen",
+    dose: "400 mg",
+    status: "upcoming",
+  },
+  {
+    id: 5,
+    time: "01:30 PM",
+    patient: "Ahmed Hassan",
+    drug: "Metformin",
+    dose: "850 mg",
+    status: "upcoming",
+  },
 ];
 
 const alerts = [
-  { id: 1, level: "critical", message: "John Carter (B-02): SpO2 below 92%", time: "5 min ago" },
-  { id: 2, level: "warning", message: "Sarah Khan (A-04): Temperature rising", time: "20 min ago" },
-  { id: 3, level: "info", message: "Ahmed Hassan (C-03): Observation overdue", time: "1 hr ago" },
+  {
+    id: 1,
+    level: "critical",
+    message: "John Carter (B-02): SpO2 below 92%",
+    time: "5 min ago",
+  },
+  {
+    id: 2,
+    level: "warning",
+    message: "Sarah Khan (A-04): Temperature rising",
+    time: "20 min ago",
+  },
+  {
+    id: 3,
+    level: "info",
+    message: "Ahmed Hassan (C-03): Observation overdue",
+    time: "1 hr ago",
+  },
 ];
 
 const patientStatusStyle = {
@@ -79,7 +201,9 @@ export default function NurseDashboard() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--textDark)]">Nurse Dashboard</h1>
+          <h1 className="text-2xl font-bold text-[var(--textDark)]">
+            Nurse Dashboard
+          </h1>
           <p className="text-sm text-[var(--textLight)]">
             Ward overview, patient monitoring and medication tasks
           </p>
@@ -94,7 +218,9 @@ export default function NurseDashboard() {
 
       {/* Ward Overview */}
       <section>
-        <h2 className="mb-3 font-semibold text-[var(--textDark)]">Ward Overview</h2>
+        <h2 className="mb-3 font-semibold text-[var(--textDark)]">
+          Ward Overview
+        </h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           {stats.map((stat) => {
             const Icon = stat.icon;
@@ -110,8 +236,12 @@ export default function NurseDashboard() {
                   <Icon size={20} />
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--textLight)]">{stat.title}</p>
-                  <p className="text-2xl font-extrabold text-[var(--textDark)]">{stat.value}</p>
+                  <p className="text-xs text-[var(--textLight)]">
+                    {stat.title}
+                  </p>
+                  <p className="text-2xl font-extrabold text-[var(--textDark)]">
+                    {stat.value}
+                  </p>
                 </div>
               </div>
             );
@@ -121,7 +251,9 @@ export default function NurseDashboard() {
 
       {/* Key Functions */}
       <section className={`${card} p-5`}>
-        <h2 className="mb-4 font-semibold text-[var(--textDark)]">Key Functions</h2>
+        <h2 className="mb-4 font-semibold text-[var(--textDark)]">
+          Key Functions
+        </h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {quickActions.map((action) => {
             const Icon = action.icon;
@@ -142,7 +274,9 @@ export default function NurseDashboard() {
       {/* Monitoring Board (left) + Alerts and MAR (right) */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section className={`${card} p-5 xl:col-span-2`}>
-          <h2 className="mb-4 font-semibold text-[var(--textDark)]">Patient Monitoring Board</h2>
+          <h2 className="mb-4 font-semibold text-[var(--textDark)]">
+            Patient Monitoring Board
+          </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
@@ -164,12 +298,24 @@ export default function NurseDashboard() {
                       row.status === "critical" ? "bg-red-50" : ""
                     }`}
                   >
-                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{row.patient}</td>
-                    <td className="py-3 pr-3 text-[var(--textLight)]">{row.bed}</td>
-                    <td className="py-3 pr-3 text-[var(--textLight)]">{row.hr}</td>
-                    <td className="py-3 pr-3 text-[var(--textLight)]">{row.bp}</td>
-                    <td className="py-3 pr-3 text-[var(--textLight)]">{row.temp}°C</td>
-                    <td className="py-3 pr-3 text-[var(--textLight)]">{row.spo2}%</td>
+                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">
+                      {row.patient}
+                    </td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {row.bed}
+                    </td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {row.hr}
+                    </td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {row.bp}
+                    </td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {row.temp}°C
+                    </td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {row.spo2}%
+                    </td>
                     <td className="py-3">
                       <span
                         className={`rounded-full border px-2 py-1 text-xs font-medium ${patientStatusStyle[row.status]}`}
@@ -186,12 +332,21 @@ export default function NurseDashboard() {
 
         <div className="space-y-6">
           <section className={`${card} p-5`}>
-            <h2 className="mb-4 font-semibold text-[var(--textDark)]">Alerts</h2>
+            <h2 className="mb-4 font-semibold text-[var(--textDark)]">
+              Alerts
+            </h2>
             <div className="space-y-3">
               {alerts.map((alert) => (
-                <div key={alert.id} className={`rounded-lg p-3 ${alertStyle[alert.level]}`}>
-                  <p className="text-sm font-medium text-[var(--textDark)]">{alert.message}</p>
-                  <p className="mt-1 text-xs text-[var(--textLight)]">{alert.time}</p>
+                <div
+                  key={alert.id}
+                  className={`rounded-lg p-3 ${alertStyle[alert.level]}`}
+                >
+                  <p className="text-sm font-medium text-[var(--textDark)]">
+                    {alert.message}
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--textLight)]">
+                    {alert.time}
+                  </p>
                 </div>
               ))}
             </div>
@@ -210,7 +365,9 @@ export default function NurseDashboard() {
                   <div>
                     <p className="font-medium text-[var(--textDark)]">
                       {task.drug}{" "}
-                      <span className="font-normal text-[var(--textLight)]">({task.dose})</span>
+                      <span className="font-normal text-[var(--textLight)]">
+                        ({task.dose})
+                      </span>
                     </p>
                     <p className="text-sm text-[var(--textLight)]">
                       {task.patient} · {task.time}

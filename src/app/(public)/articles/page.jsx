@@ -22,7 +22,9 @@ export default function ArticlesPage() {
 
   // Demo fallback: only when the API finished loading and returned nothing
   const categories =
-    apiCategories.length > 0 || catLoading ? apiCategories : demoArticleCategories;
+    apiCategories.length > 0 || catLoading
+      ? apiCategories
+      : demoArticleCategories;
 
   const filtered = query.trim()
     ? categories.filter(
@@ -74,7 +76,8 @@ export default function ArticlesPage() {
       <div className="container mx-auto px-6 md:px-12 pb-20">
         {!isLoading && (
           <p className="text-sm text-[var(--textLight)] mb-6">
-            Showing {filtered.length} {filtered.length === 1 ? "category" : "categories"}
+            Showing {filtered.length}{" "}
+            {filtered.length === 1 ? "category" : "categories"}
           </p>
         )}
 
@@ -136,7 +139,9 @@ export default function ArticlesPage() {
                 <div className="w-16 h-16 flex items-center justify-center rounded-full bg-white shadow">
                   <SearchX size={28} className="text-gray-400" />
                 </div>
-                <p className="text-[var(--textLight)] mt-4">No categories found.</p>
+                <p className="text-[var(--textLight)] mt-4">
+                  No categories found.
+                </p>
               </div>
             )}
           </div>
@@ -146,7 +151,8 @@ export default function ArticlesPage() {
         <div
           className="mt-16 rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left"
           style={{
-            background: "linear-gradient(135deg, var(--brandColor), var(--brandColorDark))",
+            background:
+              "linear-gradient(135deg, var(--brandColor), var(--brandColorDark))",
           }}
         >
           <div>
@@ -154,7 +160,8 @@ export default function ArticlesPage() {
               Need personal medical advice?
             </h3>
             <p className="text-white/80 mt-1 text-sm md:text-base">
-              Our specialists are ready to help. Book an appointment in a few clicks.
+              Our specialists are ready to help. Book an appointment in a few
+              clicks.
             </p>
           </div>
           <Link

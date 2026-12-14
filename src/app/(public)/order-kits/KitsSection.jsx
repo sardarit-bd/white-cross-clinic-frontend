@@ -7,7 +7,6 @@ export default function KitsSection() {
     <div className="w-full py-16 bg-(--bgLight)">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          
           {/* LEFT CARD */}
           <div className="rounded-3xl text-center overflow-hidden shadow-lg w-full h-[550px] relative">
             <Image
@@ -61,7 +60,6 @@ export default function KitsSection() {
               />
             </div>
           </div>
-
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useReportWebVitals } from "next/web-vitals"
+import { useReportWebVitals } from "next/web-vitals";
 
 export default function WebVitals() {
   useReportWebVitals((metric) => {
@@ -10,9 +10,9 @@ export default function WebVitals() {
         event_category: "Web Vitals",
         event_label: metric.id,
         non_interaction: true,
-      })
+      });
     }
-  })
+  });
 
-  return null
+  return null;
 }
