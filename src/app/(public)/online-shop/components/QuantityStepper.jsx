@@ -22,7 +22,9 @@ export default function QuantityStepper({
       >
         <Minus size={16} />
       </button>
-      <span className="text-sm font-semibold text-[var(--textDark)]">{value}</span>
+      <span className="text-sm font-semibold text-[var(--textDark)]">
+        {value}
+      </span>
       <button
         type="button"
         aria-label="Increase quantity"

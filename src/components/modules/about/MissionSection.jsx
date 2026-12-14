@@ -1,5 +1,11 @@
 "use client";
-import { Accessibility, Heart, HeartPulse, Stethoscope, Users } from "lucide-react";
+import {
+  Accessibility,
+  Heart,
+  HeartPulse,
+  Stethoscope,
+  Users,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const missions = [
@@ -38,7 +44,8 @@ export default function MissionSection() {
           Our Mission
         </h2>
         <p className="text-[var(--textLight)] mb-12 max-w-3xl mx-auto">
-          To make quality healthcare accessible, compassionate, and reliable for every person we serve.
+          To make quality healthcare accessible, compassionate, and reliable for
+          every person we serve.
         </p>
 
         <div className="grid md:grid-cols-3 gap-8">

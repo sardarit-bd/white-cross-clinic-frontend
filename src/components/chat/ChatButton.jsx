@@ -11,7 +11,7 @@ export default function ChatButton() {
 
   useEffect(() => {
     // Check if user info exists in session storage
-    const savedUserInfo = sessionStorage.getItem('chatUserInfo');
+    const savedUserInfo = sessionStorage.getItem("chatUserInfo");
     if (savedUserInfo) {
       setUserInfo(JSON.parse(savedUserInfo));
     }
@@ -28,8 +28,8 @@ export default function ChatButton() {
       </button>
 
       {open && (
-        <ChatWindow 
-          onClose={() => setOpen(false)} 
+        <ChatWindow
+          onClose={() => setOpen(false)}
           userInfo={userInfo}
           setUserInfo={setUserInfo}
         />

@@ -38,7 +38,6 @@ export default function SampleCollection() {
   return (
     <section className="bg-[var(--bgLight)] py-12 px-4">
       <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 px-6 md:px-12">
-
         {/* LEFT SIDEBAR */}
         <div className="md:col-span-1 space-y-0">
           {sidebarLinks.map((item, i) => (
@@ -61,7 +60,6 @@ export default function SampleCollection() {
 
         {/* RIGHT CONTENT */}
         <div className="md:col-span-3 space-y-10">
-
           {/* Heading Section */}
           <div className="bg-white p-8 rounded-xl shadow-[var(--shadowCard)]">
             <h1 className="text-3xl md:text-4xl font-bold text-[var(--textDark)] mb-4">
@@ -70,8 +68,8 @@ export default function SampleCollection() {
 
             <p className="text-[var(--textDark)] font-medium leading-relaxed mb-4">
               WC Polyclinic sample collection kits – the TinyTM capillary blood
-              and Self-Collect sample kits – cover a wide range of diagnostic and
-              screening tests. Blood, stool, urine, and swabs, in various
+              and Self-Collect sample kits – cover a wide range of diagnostic
+              and screening tests. Blood, stool, urine, and swabs, in various
               combinations, enable patients’ samples to be collected safely at
               home and sent to the laboratory for testing.
             </p>
@@ -118,7 +116,6 @@ export default function SampleCollection() {
               </div>
             ))}
           </div>
-
         </div>
       </div>
     </section>

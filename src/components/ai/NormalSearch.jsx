@@ -6,10 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useAiSearchDoctorAndArticles } from "@/hooks/useUser";
 
 export default function NormalSearch() {
-  const params = useSearchParams().get('q')
-  const [query, setQuery] = useState(params || '');
+  const params = useSearchParams().get("q");
+  const [query, setQuery] = useState(params || "");
 
-  const { data: results, isLoading } = useAiSearchDoctorAndArticles(false, query)
+  const { data: results, isLoading } = useAiSearchDoctorAndArticles(
+    false,
+    query,
+  );
 
   // ⭐ Merge local & AI results
   const localDoctors = results?.localSearch?.doctors || [];
@@ -17,13 +20,12 @@ export default function NormalSearch() {
 
   return (
     <div className="container mx-auto px-4 py-10">
-
       {/* SEARCH BAR */}
       <div className="max-w-2xl mx-auto mb-10 flex items-center gap-3 bg-white shadow-md p-4 rounded-xl">
         <input
           type="text"
           placeholder="Search doctors or articles..."
-          className="w-full font-bold outline-none text-[var(--textDark)]"
+          className="w-full font-bold outline-none text-(--textDark)"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -42,7 +44,6 @@ export default function NormalSearch() {
 
       {!isLoading && (localDoctors.length > 0 || localArticls.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-
           {/* LEFT SIDE — DOCTORS */}
           <div>
             <h2 className="text-2xl font-bold text-[var(--textDark)] mb-4">
@@ -55,7 +56,6 @@ export default function NormalSearch() {
                   key={i}
                   className="bg-white rounded-2xl shadow-md overflow-hidden"
                 >
-
                   <div className="p-6">
                     <h3 className="text-lg font-bold text-[var(--textDark)]">
                       {doc?.doctorInfo?.name}
@@ -92,7 +92,6 @@ export default function NormalSearch() {
                   key={i}
                   className="bg-white rounded-2xl shadow-md overflow-hidden"
                 >
-
                   <div className="p-6">
                     <h3 className="text-lg font-bold text-[var(--textDark)]">
                       {art.title}

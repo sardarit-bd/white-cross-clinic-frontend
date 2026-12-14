@@ -15,18 +15,25 @@ export default function AboutHero() {
           className="md:w-1/2"
         >
           <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-            About <span className="text-[var(--brandAccent)]">White Cross Clinic</span>
+            About{" "}
+            <span className="text-[var(--brandAccent)]">
+              White Cross Clinic
+            </span>
           </h1>
           <p className="mt-6 text-lg">
-            At White Cross Clinic, our team of experienced and caring healthcare professionals is dedicated to providing you with the best possible care. Our team includes:
-
+            At White Cross Clinic, our team of experienced and caring healthcare
+            professionals is dedicated to providing you with the best possible
+            care. Our team includes:
             <ul className="my-5">
               <li>General Practitioners (GPs)</li>
               <li>Specialist Doctors</li>
               <li>Nurses and Healthcare Assistants</li>
               <li>Administrative and Support Staff</li>
             </ul>
-            Our team is passionate about delivering high-quality, patient-centered care, and we’re committed to ongoing training and professional development to ensure we stay up-to-date with the latest medical knowledge and techniques.
+            Our team is passionate about delivering high-quality,
+            patient-centered care, and we’re committed to ongoing training and
+            professional development to ensure we stay up-to-date with the
+            latest medical knowledge and techniques.
           </p>
           {/* <button className="mt-8 bg-white text-[var(--brandColor)] px-6 py-3 rounded-full font-medium shadow hover:bg-[var(--brandColorLight)] transition">
             <Link href="/appointment">Learn More</Link>

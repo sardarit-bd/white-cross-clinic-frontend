@@ -58,7 +58,8 @@ const BOOSTERS = [
 // description[], cancellation, locations[], faqs[]
 const DETAILS = {
   "fitness-drip": {
-    subtitle: "Basic Hydration, B Complex (B1, B2, B3, B5 & B6) & L-carnitine (1g)",
+    subtitle:
+      "Basic Hydration, B Complex (B1, B2, B3, B5 & B6) & L-carnitine (1g)",
     price: 224.95,
     includes: [
       "Basic Hydration",

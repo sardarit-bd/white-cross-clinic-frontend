@@ -14,7 +14,9 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-white px-4 pt-48 pb-24">
       <div className="container mx-auto">
-        <h1 className="text-3xl font-extrabold text-[var(--textDark)]">Your Cart</h1>
+        <h1 className="text-3xl font-extrabold text-[var(--textDark)]">
+          Your Cart
+        </h1>
 
         {items.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-[var(--borderSoft)] bg-[var(--bgLight)] p-10 text-center">
@@ -30,7 +32,10 @@ export default function CartPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px]">
             <div className="divide-y divide-[var(--borderSoft)] border-y border-[var(--borderSoft)]">
               {items.map((item) => (
-                <div key={item.id} className="flex flex-wrap items-center gap-4 py-5">
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center gap-4 py-5"
+                >
                   <Link
                     href={`/online-shop/${item.slug}`}
                     className="relative h-20 w-24 shrink-0 overflow-hidden bg-[var(--bgLight)]"
@@ -79,7 +84,9 @@ export default function CartPage() {
             </div>
 
             <aside className="h-fit rounded-2xl border border-[var(--borderLight)] bg-white p-6 shadow-[var(--shadowCard)]">
-              <h2 className="text-lg font-bold text-[var(--textDark)]">Order Summary</h2>
+              <h2 className="text-lg font-bold text-[var(--textDark)]">
+                Order Summary
+              </h2>
               <div className="mt-4 space-y-3 text-sm text-[var(--textDark)]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>

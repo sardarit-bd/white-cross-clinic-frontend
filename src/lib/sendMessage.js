@@ -5,6 +5,6 @@ export async function sendMessage(conversationId, text, sender = "user") {
   await addDoc(collection(db, `conversations/${conversationId}/messages`), {
     text,
     sender,
-    createdAt: serverTimestamp()
+    createdAt: serverTimestamp(),
   });
 }

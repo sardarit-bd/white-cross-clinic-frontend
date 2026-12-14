@@ -1,9 +1,5 @@
 import axios from "axios";
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
 
@@ -65,7 +61,7 @@ export const useCategory = () => {
       axios.put(
         `${BASE}/api/category/${id}`,
         { name, description, thumbnail },
-        { withCredentials: true }
+        { withCredentials: true },
       ),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["categories"] }),
@@ -76,7 +72,7 @@ export const useCategory = () => {
       axios.put(
         `${BASE}/api/category/subcategory/${id}`,
         { name, category },
-        { withCredentials: true }
+        { withCredentials: true },
       ),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["subcategories"] }),

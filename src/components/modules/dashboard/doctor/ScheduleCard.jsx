@@ -10,7 +10,6 @@ export default function ScheduleCard() {
 
   return (
     <div className="bg-white p-5 rounded-xl shadow-[var(--shadowCard)] h-full">
-
       {/* Title */}
       <h2 className="font-semibold mb-4 text-[var(--textDark)]">
         Your Department & Weekly Schedule

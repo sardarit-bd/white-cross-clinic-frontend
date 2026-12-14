@@ -19,7 +19,6 @@ const weeklyData = [
 export default function DoctorOverview() {
   return (
     <div className="p-6 space-y-6">
-
       {/* Top Section */}
       <DoctorStatsCards />
 
@@ -36,7 +35,6 @@ export default function DoctorOverview() {
         <UpcomingAppointments />
         <PostsOverview />
       </div> */}
-
     </div>
   );
 }

@@ -77,7 +77,10 @@ export function isPathAllowed(role, pathname) {
   const userSegment = role === "super_admin" ? "admin" : role;
   if (segment === userSegment) return true;
 
-  if (userSegment === "admin" && pathname.startsWith("/dashboard/doctor/chat")) {
+  if (
+    userSegment === "admin" &&
+    pathname.startsWith("/dashboard/doctor/chat")
+  ) {
     return true;
   }
   return false;

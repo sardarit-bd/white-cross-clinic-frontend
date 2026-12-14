@@ -8,9 +8,15 @@ import CartLink from "./CartLink";
 
 const SORTS = {
   "name-asc": { label: "Name A-Z", fn: (a, b) => a.name.localeCompare(b.name) },
-  "name-desc": { label: "Name Z-A", fn: (a, b) => b.name.localeCompare(a.name) },
+  "name-desc": {
+    label: "Name Z-A",
+    fn: (a, b) => b.name.localeCompare(a.name),
+  },
   "price-asc": { label: "Price: Low to High", fn: (a, b) => a.price - b.price },
-  "price-desc": { label: "Price: High to Low", fn: (a, b) => b.price - a.price },
+  "price-desc": {
+    label: "Price: High to Low",
+    fn: (a, b) => b.price - a.price,
+  },
   newest: { label: "Newest", fn: (a, b) => Number(b.isNew) - Number(a.isNew) },
 };
 

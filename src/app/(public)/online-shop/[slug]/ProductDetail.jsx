@@ -25,7 +25,9 @@ export default function ProductDetail() {
     return (
       <div className="min-h-screen bg-[var(--bgLight)] px-4 pt-48 pb-24">
         <div className="container mx-auto rounded-2xl border border-[var(--borderSoft)] bg-white p-8 text-center">
-          <p className="text-[var(--textDark)]">We could not find this product.</p>
+          <p className="text-[var(--textDark)]">
+            We could not find this product.
+          </p>
           <Link
             href="/online-shop"
             className="mt-4 inline-block font-semibold text-[var(--brandColor)] hover:underline"
@@ -65,7 +67,10 @@ export default function ProductDetail() {
               Home
             </Link>
             <ChevronRight size={14} />
-            <Link href="/online-shop" className="hover:text-[var(--brandColor)]">
+            <Link
+              href="/online-shop"
+              className="hover:text-[var(--brandColor)]"
+            >
               All Products
             </Link>
             <ChevronRight size={14} />
@@ -120,7 +125,9 @@ export default function ProductDetail() {
               {formatPrice(product.price)}
             </p>
 
-            <p className="mt-6 mb-2 text-sm text-[var(--textDark)]">Quantity *</p>
+            <p className="mt-6 mb-2 text-sm text-[var(--textDark)]">
+              Quantity *
+            </p>
             <QuantityStepper value={qty} onChange={setQty} className="w-28" />
 
             <div className="mt-8 flex items-stretch gap-2">
