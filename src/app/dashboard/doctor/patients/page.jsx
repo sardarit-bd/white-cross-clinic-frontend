@@ -1,20 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  Search,
-  Calendar,
-  HeartPulse,
-  FileText,
-  ChevronRight,
-  X,
-  User,
-  Activity,
-} from "lucide-react";
+import { useState } from "react";
+import { Search, Calendar, HeartPulse, FileText, ChevronRight, X, User } from "lucide-react";
 
 import UpdateConditionForm from "@/components/modules/dashboard/doctor/patients/UpdateConditionForm";
-import PrescriptionUpload from "@/components/modules/dashboard/doctor/patients/PrescriptionUpload";
 import PDFViewerModal from "@/components/modules/dashboard/doctor/patients/PDFViewerModal";
+import { useDoctorPatients } from "@/hooks/useDoctorPatients";
 
 const tabs = [
   { id: "overview", label: "Overview" },
@@ -22,18 +13,13 @@ const tabs = [
   { id: "prescription", label: "Prescription" },
 ];
 
-const statusTone = {
-  Stable: "bg-green-100 text-green-800 border-green-200",
-  Critical: "bg-red-100 text-red-800 border-red-200",
-};
-const defaultStatusTone = "bg-yellow-100 text-yellow-800 border-yellow-200";
+const getInitials = (name) =>
+  name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 
 export default function DoctorPatientManagementPage() {
-  const [patients, setPatients] = useState([]);
-  const [filtered, setFiltered] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const { data: patients = [], isLoading, isError } = useDoctorPatients();
+  const [selectedId, setSelectedId] = useState(null);
   const [tab, setTab] = useState("overview");
-
   const [search, setSearch] = useState("");
 
   // PDF Viewer
@@ -41,141 +27,77 @@ export default function DoctorPatientManagementPage() {
   const [pdfList, setPdfList] = useState([]);
   const [currentPdfIndex, setCurrentPdfIndex] = useState(0);
 
-  // Load demo data
-  useEffect(() => {
-    const demoPatients = [
-      {
-        id: 1,
-        name: "John Doe",
-        age: 42,
-        condition: "Hypertension",
-        lastVisit: "2025-01-15",
-        status: "Stable",
-        reports: [
-          { title: "Blood Test Report", url: "/test.pdf" },
-          { title: "ECG Scan", url: "/test.pdf" },
-        ],
-      },
-      {
-        id: 2,
-        name: "Sarah Ahmed",
-        age: 34,
-        condition: "Diabetes Type II",
-        lastVisit: "2025-01-19",
-        status: "Under Observation",
-        reports: [{ title: "Sugar Level Test", url: "/test.pdf" }],
-      },
-    ];
+  const filtered = patients.filter((p) =>
+    p.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const selected = patients.find((p) => p.id === selectedId);
+  const reports = selected?.reports ?? [];
+  const initials = selected ? getInitials(selected.name) : "";
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPatients(demoPatients);
-    setFiltered(demoPatients);
-  }, []);
-
-  // Search filtering
-  useEffect(() => {
-    let result = patients;
-
-    if (search.trim() !== "") {
-      result = result.filter((p) =>
-        p.name.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFiltered(result);
-  }, [search, patients]);
-
-  // Open PDF modal
-  const openPDFViewer = (reports, index) => {
-    setPdfList(reports);
+  const openPDFViewer = (list, index) => {
+    setPdfList(list);
     setCurrentPdfIndex(index);
     setPdfModalOpen(true);
   };
 
   const openPatient = (patient) => {
-    setSelected(patient);
+    setSelectedId(patient.id);
     setTab("overview");
   };
-
-  const initials = selected
-    ? selected.name
-        .split(" ")
-        .map((n) => n[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase()
-    : "";
-
   return (
     <div className="p-6 space-y-6">
-
       {/* HEADER */}
-      <div className="flex justify-between items-center flex-wrap gap-4">
-        <h1 className="text-2xl font-bold text-[var(--textDark)]">
-          Patient Management
-        </h1>
-
+      <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[var(--brandColor)] to-[var(--brandColorDark)] p-6 text-white md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Patient Management</h1>
+          <p className="mt-1 text-sm text-white/80">{patients.length} patients</p>
+        </div>
         <div className="relative">
-          <Search
-            size={18}
-            className="absolute left-3 top-3 text-[var(--textLight)]"
-          />
+          <Search size={18} className="absolute left-3 top-2.5 text-[var(--textLight)]" />
           <input
             type="text"
             placeholder="Search patient..."
-            className="pl-10 border border-[var(--borderLight)] rounded-lg px-3 py-2 text-sm"
+            aria-label="Search patient"
+            className="w-full rounded-xl bg-white py-2 pl-10 pr-3 text-sm text-[var(--textDark)] outline-none md:w-72"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-      </div>
+      </header>
 
       {/* PATIENT LIST */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {filtered.length === 0 && (
+        <p className="py-10 text-center text-sm text-[var(--textLight)]">
+          {isLoading ? "Loading patients…" : isError ? "Could not load patients" : "No patients found"}
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((p) => (
-          <div
+          <button
+            type="button"
             key={p.id}
-            className="bg-white p-5 rounded-xl shadow-[var(--shadowCard)] hover:shadow-lg transition cursor-pointer group"
             onClick={() => openPatient(p)}
+            className="group rounded-2xl border border-[var(--borderSoft)] bg-white p-5 text-left shadow-[var(--shadowSoft)] transition hover:-translate-y-0.5 hover:border-[var(--brandColor)]"
           >
-            <div className="flex justify-between items-start">
-              <div>
-                <h2 className="text-lg font-semibold text-[var(--textDark)]">
-                  {p.name}
-                </h2>
-                <p className="text-sm text-[var(--textLight)]">Age: {p.age}</p>
+            <div className="flex items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--brandColorLight)] font-bold text-[var(--brandColor)]">
+                {getInitials(p.name)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-[var(--textDark)]">{p.name}</p>
+                <p className="text-sm text-[var(--textLight)]">Age: {p.age ?? "-"}</p>
               </div>
-              <ChevronRight className="text-[var(--textLight)] group-hover:text-[var(--brandColor)] transition" />
+              <ChevronRight className="text-[var(--textLight)] group-hover:text-[var(--brandColor)]" />
             </div>
-
-            <div className="mt-4 space-y-2">
-
-              <div className="flex items-center gap-2 text-sm text-[var(--textLight)]">
-                <Calendar size={16} />
-                Last Visit: {p.lastVisit}
-              </div>
-
-              <div className="flex items-center gap-2 text-sm text-[var(--textLight)]">
-                <HeartPulse size={16} />
-                Condition: {p.condition}
-              </div>
-
-              {/* Status */}
-              {/* <span
-                className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold
-                ${
-                  p.status === "Stable"
-                    ? "bg-green-100 text-green-600"
-                    : p.status === "Critical"
-                    ? "bg-red-100 text-red-600"
-                    : "bg-yellow-100 text-yellow-600"
-                }`}
-              >
-                {p.status}
-              </span> */}
+            <div className="mt-4 space-y-2 text-sm text-[var(--textLight)]">
+              <p className="flex items-center gap-2">
+                <Calendar size={16} /> Last Visit: {p.lastVisit ?? "-"}
+              </p>
+              <p className="flex items-center gap-2">
+                <HeartPulse size={16} /> Condition: {p.condition ?? "-"}
+              </p>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 

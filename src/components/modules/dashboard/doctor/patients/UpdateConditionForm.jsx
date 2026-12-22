@@ -1,14 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { useUpdatePatientRecord } from "@/hooks/useDoctorPatients";
 
-export default function UpdateConditionForm({ patientId, initialCondition }) {
-  const [condition, setCondition] = useState(initialCondition);
-  const [notes, setNotes] = useState("");
+export default function UpdateConditionForm({ patientId, initialCondition, initialNotes }) {
+  const [condition, setCondition] = useState(initialCondition ?? "");
+  const [notes, setNotes] = useState(initialNotes ?? "");
+  const { mutate, isPending } = useUpdatePatientRecord();
 
-  const updateCondition = async () => {
-    console.log("API → Update condition:", { patientId, condition, notes });
-  };
+  const updateCondition = () =>
+    mutate(
+      { patientId, condition, notes },
+      {
+        onSuccess: () => toast.success("Condition saved"),
+        onError: (error) =>
+          toast.error(error.response?.data?.message || "Could not save the condition"),
+      },
+    );
 
   return (
     <div className="rounded-xl border border-[var(--borderSoft)] bg-white p-5">
