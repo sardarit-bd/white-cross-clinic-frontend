@@ -15,14 +15,13 @@ import {
 } from "lucide-react";
 import QuickActionModal, { actionForms } from "./QuickActionModal";
 import {
-  clinicOverview,
   consultationSummary,
-  appointmentQueue,
   patientAlerts,
   clinicalTasks,
   staffContacts,
   initialStaffMessages,
 } from "./doctorDemoData";
+import { useDoctorQueue } from "@/hooks/useDoctorQueue";
 
 const card = "rounded-xl border border-[var(--borderSoft)] bg-white shadow-[var(--shadowSoft)]";
 
@@ -72,7 +71,8 @@ function StatCard({ title, value, color, icon: Icon }) {
 }
 
 export default function DoctorDashboard() {
-  const [queue, setQueue] = useState(appointmentQueue);
+    const { queue, summary, isLoading, isError, updateStatus } = useDoctorQueue();
+  const statValue = (value) => (isLoading || isError ? "-" : value);
   const [tasks, setTasks] = useState(clinicalTasks);
   const [messages, setMessages] = useState(initialStaffMessages);
   const [recipient, setRecipient] = useState(staffContacts[0]);
@@ -85,8 +85,15 @@ export default function DoctorDashboard() {
     setTimeout(() => setToast(""), 3000);
   };
 
-  const setQueueStatus = (id, status) =>
-    setQueue((prev) => prev.map((row) => (row.id === id ? { ...row, status } : row)));
+  const setQueueStatus = (id, status, onSuccess) =>
+    updateStatus.mutate(
+      { id, status },
+      {
+        onSuccess,
+        onError: (error) =>
+          showToast(error.response?.data?.message || "Could not update the appointment"),
+      },
+    );
 
   const toggleTask = (id) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
@@ -104,12 +111,13 @@ export default function DoctorDashboard() {
   };
 
   const handleActionSubmit = (values) => {
-    if (activeAction === "consultation") {
-      const row = queue.find((r) => r.patient === values.patient);
-      if (row) setQueueStatus(row.id, "in-consultation");
-    }
-    showToast(actionForms[activeAction].success);
+    const success = actionForms[activeAction].success;
+    const row =
+      activeAction === "consultation" &&
+      queue.find((r) => r.patient === values.patient);
     setActiveAction(null);
+    if (!row || row.status === "in-consultation") return showToast(success);
+    setQueueStatus(row.id, "in-consultation", () => showToast(success));
   };
 
   return (
@@ -172,6 +180,17 @@ export default function DoctorDashboard() {
               </tr>
             </thead>
             <tbody>
+              {(isLoading || isError || queue.length === 0) && (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-[var(--textLight)]">
+                    {isLoading
+                      ? "Loading appointments…"
+                      : isError
+                        ? "Could not load appointments"
+                        : "No appointments today"}
+                  </td>
+                </tr>
+              )}
               {queue.map((row) => (
                 <tr
                   key={row.id}
@@ -190,6 +209,7 @@ export default function DoctorDashboard() {
                     {row.status === "waiting" && (
                       <button
                         onClick={() => setQueueStatus(row.id, "in-consultation")}
+                        disabled={updateStatus.isPending}
                         className="rounded-lg bg-[var(--brandColor)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--brandColorDark)]"
                       >
                         Start
@@ -198,6 +218,7 @@ export default function DoctorDashboard() {
                     {row.status === "in-consultation" && (
                       <button
                         onClick={() => setQueueStatus(row.id, "consulted")}
+                        disabled={updateStatus.isPending}
                         className="rounded-lg bg-[var(--brandAccent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--btnAccentHover)]"
                       >
                         Complete
