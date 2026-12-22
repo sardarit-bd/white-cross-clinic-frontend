@@ -3,7 +3,9 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import dayjs from "dayjs";
-import { Calendar, Clock, MapPin, User, Video, Phone, Trash2 } from "lucide-react";
+import { Calendar, Clock, MapPin, Video, Phone, Trash2 } from "lucide-react";
+import { useDoctorAppointmentList } from "@/hooks/useDoctorQueue";
+import DatePicker from "@/components/shared/DatePicker";
 import { useDoctorAppointmentByDoctor } from "@/hooks/useDoctorAppointment";
 import { DEMO_MODE } from "@/lib/demoAuth";
 
@@ -17,150 +19,157 @@ const demoAppointments = [
   { id: "d6", patientName: "Tom Baker", specialty: "General Practice", day: "Wednesday", from: "03:00 PM", to: "03:30 PM", type: "In Place", status: "cancelled", location: "White Cross Clinic, London", notes: "Cancelled by patient.", date: "2026-12-02" },
 ];
 
-function AppointmentsView({ appointments, onCancel }) {
+const STATUS = {
+  scheduled: { label: "Scheduled", group: "upcoming", style: "bg-gray-100 text-gray-800" },
+  waiting: { label: "Waiting", group: "upcoming", style: "bg-yellow-100 text-yellow-800" },
+  in_consultation: { label: "In consultation", group: "upcoming", style: "bg-blue-100 text-blue-800" },
+  consulted: { label: "Consulted", group: "completed", style: "bg-green-100 text-green-800" },
+  confirmed: { label: "Confirmed", group: "upcoming", style: "bg-green-100 text-green-800" },
+  pending: { label: "Pending", group: "upcoming", style: "bg-yellow-100 text-yellow-800" },
+  completed: { label: "Completed", group: "completed", style: "bg-blue-100 text-blue-800" },
+  cancelled: { label: "Cancelled", group: "cancelled", style: "bg-red-100 text-red-800" },
+};
+
+const CANCELLABLE = ["scheduled", "waiting", "confirmed", "pending"];
+
+const TABS = [
+  { key: "all", label: "All" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "completed", label: "Completed" },
+  { key: "cancelled", label: "Cancelled" },
+];
+
+const TYPE_ICONS = { "Video Call": Video, "Phone Call": Phone };
+
+const getInitials = (name) =>
+  name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+
+function AppointmentsView({ appointments, onCancel, isLoading, isError }) {
   const [filterDate, setFilterDate] = useState("");
+  const [tab, setTab] = useState("all");
 
-  // Filter appointments based on selected date
-  const filteredAppointments = filterDate
-    ? appointments?.filter(
-        (app) => app.date && new Date(app.date).toISOString().split("T")[0] === filterDate
-      )
+  const byDate = filterDate
+    ? appointments.filter((a) => a.date === filterDate)
     : appointments;
+  const inTab = (key) =>
+    key === "all" ? byDate : byDate.filter((a) => STATUS[a.status]?.group === key);
+  const visible = inTab(tab);
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'confirmed': return 'bg-green-100 text-green-800 border-green-200';
-      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'completed': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'cancelled': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
-
-  const getStatusText = (status) => {
-    switch (status) {
-      case 'confirmed': return 'Confirmed';
-      case 'pending': return 'Pending';
-      case 'completed': return 'Completed';
-      case 'cancelled': return 'Cancelled';
-      default: return status;
-    }
-  };
-
-  const getTypeIcon = (type) => {
-    switch (type) {
-      case 'Video Call': return <Video size={16} className="text-blue-600" />;
-      case 'Phone Call': return <Phone size={16} className="text-green-600" />;
-      default: return <MapPin size={16} className="text-[var(--brandColor)]" />;
-    }
-  };
+  const emptyText = isLoading
+    ? "Loading appointments…"
+    : isError
+      ? "Could not load appointments"
+      : "No appointments found";
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--textDark)]">My Appointments</h1>
-        <p className="text-sm text-[var(--textLight)]">
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brandColor)] to-[var(--brandColorDark)] p-6 text-white shadow-[var(--shadowSoft)]">
+        <h1 className="text-2xl font-bold">My Appointments</h1>
+        <p className="mt-1 text-sm text-white/80">
           Manage and track your medical appointments
         </p>
+      </header>
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {TABS.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              aria-pressed={tab === key}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                tab === key
+                  ? "bg-[var(--brandColor)] text-white"
+                  : "bg-white text-[var(--textLight)] hover:bg-[var(--brandColorLight)]"
+              }`}
+            >
+              {label} ({inTab(key).length})
+            </button>
+          ))}
+        </div>
+
+        <DatePicker
+          value={filterDate}
+          onChange={setFilterDate}
+          placeholder="Filter by date"
+        />
       </div>
 
-      {/* Date Filter */}
-      <input
-        type="date"
-        value={filterDate}
-        onChange={(e) => setFilterDate(e.target.value)}
-        className="w-full rounded-xl border border-[var(--borderLight)] bg-white px-4 py-3 outline-none transition-all focus:border-[var(--brandColor)]"
-      />
+      {isLoading || isError || visible.length === 0 ? (
+        <div className="rounded-2xl border border-[var(--borderSoft)] bg-white p-12 text-center shadow-[var(--shadowSoft)]">
+          <Calendar className="mx-auto mb-4 text-[var(--textMuted)]" size={40} />
+          <p className="font-medium text-[var(--textDark)]">{emptyText}</p>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          {visible.map((appointment) => {
+            const status = STATUS[appointment.status];
+            const TypeIcon = TYPE_ICONS[appointment.type] || MapPin;
 
-      {/* Appointments List */}
-      <div className="space-y-4">
-        {filteredAppointments?.length === 0 ? (
-          <div className="rounded-xl border border-[var(--borderSoft)] bg-white p-12 text-center shadow-[var(--shadowSoft)]">
-            <Calendar className="mx-auto mb-4 text-[var(--textMuted)]" size={48} />
-            <h3 className="mb-2 text-lg font-semibold text-[var(--textDark)]">
-              No appointments found
-            </h3>
-          </div>
-        ) : (
-          filteredAppointments?.map((appointment) => (
-            <div
-              key={appointment.id}
-              className="rounded-xl border border-[var(--borderSoft)] bg-white p-5 shadow-[var(--shadowSoft)] transition-shadow hover:shadow-[var(--shadowHover)]"
-            >
-              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                {/* Left Section - Patient Info */}
-                <div className="flex flex-1 items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--brandColorLight)]">
-                    <User className="text-[var(--brandColor)]" size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <div className="mb-2 flex flex-wrap items-center gap-3">
-                      <h3 className="text-lg font-semibold text-[var(--textDark)]">
-                        {appointment.patientName}
-                      </h3>
-                      <span className={`rounded-full border px-2 py-1 text-xs font-medium ${getStatusColor(appointment.status)}`}>
-                        {getStatusText(appointment.status)}
-                      </span>
-                    </div>
-                    <p className="mb-2 text-[var(--textLight)]">{appointment.specialty}</p>
-                    <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--textLight)]">
-                      <div className="flex items-center gap-1">
-                        <Calendar size={14} />
-                        <span>
-                          {appointment.day} - {appointment?.date ? dayjs(appointment?.date).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD")}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Clock size={14} />
-                        <span>{appointment.from} - ({appointment.to})</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {getTypeIcon(appointment.type)}
-                        <span>{appointment.type}</span>
-                      </div>
-                    </div>
-                    {appointment.location && (
-                      <div className="mt-2 flex items-center gap-1 text-sm text-[var(--textLight)]">
-                        <MapPin size={14} />
-                        <span>{appointment.location}</span>
-                      </div>
+            return (
+              <li
+                key={appointment.id}
+                className="rounded-2xl border border-[var(--borderSoft)] bg-white p-5 shadow-[var(--shadowSoft)] transition-shadow hover:shadow-[var(--shadowHover)]"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--brandColorLight)] font-bold text-[var(--brandColor)]">
+                    {getInitials(appointment.patientName)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-semibold text-[var(--textDark)]">
+                      {appointment.patientName}
+                    </h3>
+                    {appointment.specialty && (
+                      <p className="text-sm text-[var(--textLight)]">{appointment.specialty}</p>
                     )}
                   </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-medium ${status?.style}`}>
+                    {status?.label ?? appointment.status}
+                  </span>
                 </div>
 
-                {/* Right Section - Actions */}
-                <div className="flex items-center gap-3">
-                  {onCancel && (appointment.status === 'confirmed' || appointment.status === 'pending') && (
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => onCancel(appointment.id)}
-                        className="p-2 text-[var(--textLight)] transition-colors hover:text-red-600"
-                        title="Cancel"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  )}
+                <div className="mt-4 flex flex-wrap gap-2 text-xs text-[var(--textDark)]">
+                  <span className="flex items-center gap-1 rounded-lg bg-[var(--bgLight)] px-3 py-1.5">
+                    <Calendar size={14} />
+                    {appointment.day}, {dayjs(appointment.date).format("D MMM YYYY")}
+                  </span>
+                  <span className="flex items-center gap-1 rounded-lg bg-[var(--bgLight)] px-3 py-1.5">
+                    <Clock size={14} />
+                    {appointment.from}
+                    {appointment.to && ` - ${appointment.to}`}
+                  </span>
+                  <span className="flex items-center gap-1 rounded-lg bg-[var(--bgLight)] px-3 py-1.5">
+                    <TypeIcon size={14} />
+                    {appointment.type}
+                  </span>
+                </div>
 
-                  {appointment.status === 'completed' && (
-                    <button className="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-green-700 transition-colors hover:bg-green-200">
-                      Confirmed
+                {appointment.location && (
+                  <p className="mt-3 flex items-start gap-1 text-xs text-[var(--textLight)]">
+                    <MapPin size={14} className="shrink-0" />
+                    {appointment.location}
+                  </p>
+                )}
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--borderLight)] pt-3">
+                  <p className="text-sm text-[var(--textLight)]">
+                    <span className="font-medium text-[var(--textDark)]">Notes:</span>{" "}
+                    {appointment.notes || "-"}
+                  </p>
+                  {CANCELLABLE.includes(appointment.status) && (
+                    <button
+                      onClick={() => onCancel(appointment.id)}
+                      className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 size={14} /> Cancel
                     </button>
                   )}
                 </div>
-              </div>
-
-              {/* Notes */}
-              <div className="mt-4 border-t border-[var(--borderLight)] pt-4">
-                <p className="text-sm text-[var(--textLight)]">
-                  <span className="font-medium text-[var(--textDark)]">Additional Notes:</span> {appointment.notes}
-                </p>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -179,27 +188,26 @@ function DemoAppointments() {
   return <AppointmentsView appointments={appointments} onCancel={cancelAppointment} />;
 }
 
-// Real mode: original API mapping, unchanged
 function ApiAppointments() {
-  const { data: appointment } = useDoctorAppointmentByDoctor();
+  const { appointments, isLoading, isError, cancelAppointment } = useDoctorAppointmentList();
 
-  const appointments = appointment?.map((app) => {
-    return {
-      id: app?._id,
-      patientName: app?.name,
-      specialty: app?.category?.name,
-      day: app?.day,
-      from: app?.from,
-      to: app?.to,
-      type: app?.type || "In Place",
-      status: "Pending",
-      location: "Meanwhile Garden Medical Centre Westbourne Park 5 Elkstone Rd, London",
-      notes: app?.note,
-      date: app?.date,
-    };
-  });
+  const handleCancel = (id) => {
+    if (!window.confirm("Cancel this appointment?")) return;
+    cancelAppointment.mutate(id, {
+      onSuccess: () => toast.success("Appointment cancelled"),
+      onError: (error) =>
+        toast.error(error.response?.data?.message || "Could not cancel the appointment"),
+    });
+  };
 
-  return <AppointmentsView appointments={appointments} />;
+  return (
+    <AppointmentsView
+      appointments={appointments}
+      onCancel={handleCancel}
+      isLoading={isLoading}
+      isError={isError}
+    />
+  );
 }
 
 export default function MyAppointments() {
