@@ -58,3 +58,51 @@ export const useDoctorQueue = () => {
     updateStatus,
   };
 };
+
+const PAGE_TYPE_LABELS = {
+  in_person: "In Place",
+  video_call: "Video Call",
+  phone_call: "Phone Call",
+};
+
+const CLINIC_ADDRESS =
+  "Meanwhile Garden Medical Centre Westbourne Park 5 Elkstone Rd, London";
+
+const toAppointment = (item) => ({
+  id: item.id,
+  patientName: `${item.patient.firstName} ${item.patient.lastName}`,
+  day: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-GB", {
+    weekday: "long",
+  }),
+  from: formatTime(item.time),
+  type: PAGE_TYPE_LABELS[item.type],
+  status: item.status,
+  location: item.type === "in_person" ? CLINIC_ADDRESS : "",
+  notes: item.reason,
+  date: item.date,
+});
+
+const fetchAllMine = async () => {
+  const res = await api.get("/v1/appointments/doctor");
+  return res.data.data.items.map(toAppointment);
+};
+
+export const useDoctorAppointmentList = () => {
+  const queryClient = useQueryClient();
+  const {
+    data = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: [...QUERY_KEY, "all"],
+    queryFn: fetchAllMine,
+  });
+
+  const cancelAppointment = useMutation({
+    mutationFn: (id) =>
+      api.patch(`/v1/appointments/${id}/status`, { status: "cancelled" }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+  });
+
+  return { appointments: data, isLoading, isError, cancelAppointment };
+};
