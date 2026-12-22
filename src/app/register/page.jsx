@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
+
   // basic fields
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
