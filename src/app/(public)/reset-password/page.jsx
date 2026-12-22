@@ -1,20 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Lock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const { resetPassword } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const kind = usePathname().startsWith("/staff/") ? "staff" : "patient";
 
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState("");
 
@@ -38,11 +40,18 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
     setLoading(true);
 
     const res = await resetPassword({
+      kind,
       token,
       password,
+      confirmPassword,
     });
 
     setLoading(false);
@@ -102,6 +111,24 @@ export default function ResetPasswordPage() {
           </div>
         </div>
 
+        {/* CONFIRM PASSWORD INPUT */}
+        <div className="mt-6">
+          <label className="text-sm font-medium text-[var(--textDark)]">
+            Confirm Password
+          </label>
+
+          <div className="mt-1 flex items-center border border-[var(--borderLight)] rounded-lg px-3 py-2">
+            <Lock size={18} className="text-[var(--textLight)]" />
+            <input
+              type="password"
+              placeholder="Re-enter new password"
+              className="ml-2 w-full focus:outline-none"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </div>
+        </div>
+
         {/* SUBMIT BUTTON */}
         <motion.button
           whileHover={{ scale: 1.03 }}
@@ -129,5 +156,13 @@ export default function ResetPasswordPage() {
         </p>
       </motion.div>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

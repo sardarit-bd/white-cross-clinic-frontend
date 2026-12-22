@@ -16,7 +16,6 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { setAuthCookie } from "./authActions";
 import { DEMO_MODE, DEMO_ROLES, DEMO_USERS } from "@/lib/demoAuth";
 
 const ROLE_ICONS = {
@@ -54,20 +53,16 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const res = await login({ email, password });
-      const userData = res;
-      if (userData?.success) {
-        const accessToken = userData?.data?.accessToken;
-        await setAuthCookie(accessToken);
+      if (res?.success) {
         toast.success("Login successful! Redirecting to dashboard...");
         router.push("/dashboard");
       } else {
-        toast.error(userData?.message || "Login failed. Please try again.");
+        toast.error(res?.message || "Login failed. Please try again.");
       }
-      setLoading(false);
-    } catch (err) {
-      toast.error("Incorrect Password");
-      setLoading(false);
+    } catch {
+      toast.error("Login failed. Please try again.");
     }
+    setLoading(false);
   };
 
   return (

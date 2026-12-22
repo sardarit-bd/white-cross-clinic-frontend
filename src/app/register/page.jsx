@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { User, Mail, Lock, Phone, Stethoscope, HeartPulse } from "lucide-react";
+import { User, Mail, Lock, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,25 +12,26 @@ import { useRouter } from "next/navigation";
 export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
-  const [role, setRole] = useState("patient");
-
   // basic fields
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleRegister = async () => {
     const payload = {
-      role,
-      name,
+      firstName,
+      lastName,
       email,
-      phone,
+      phone: phone || undefined,
       password,
+      confirmPassword,
     };
     const res = await register(payload);
     if (res?.success) {
-      toast.success("Registration successful! Please login.");
+      toast.success(res.message);
       router.push("/login");
     } else {
       toast.error(res?.message || "Registration failed. Please try again.");
@@ -62,42 +63,41 @@ export default function RegisterPage() {
         </h2>
 
         <p className="text-center text-[var(--textLight)] mb-8">
-          Register as a Patient or Doctor to continue
+          Register as a patient to continue
         </p>
-
-        {/* ROLE SELECTOR */}
-        <div className="grid grid-cols-2 gap-3 mb-10">
-          {["patient", "doctor"].map((r) => (
-            <button
-              key={r}
-              onClick={() => setRole(r)}
-              className={`py-3 rounded-lg font-medium transition-all border 
-              ${
-                role === r
-                  ? "bg-[var(--brandColor)] text-white border-[var(--brandColor)]"
-                  : "bg-white text-[var(--textDark)] border-[var(--borderLight)] hover:bg-[var(--brandColorLight)]"
-              }`}
-            >
-              {r === "patient" ? "Patient" : "Doctor"}
-            </button>
-          ))}
-        </div>
 
         {/* FORM (2 columns layout for desktop) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* NAME */}
+          {/* FIRST NAME */}
           <div>
             <label className="text-sm font-medium text-[var(--textDark)]">
-              Full Name
+              First Name
             </label>
             <div className="mt-1 flex items-center border border-[var(--borderLight)] rounded-lg px-3 py-2">
               <User size={18} className="text-[var(--textLight)]" />
               <input
                 type="text"
-                placeholder="Enter your name"
+                placeholder="Enter your first name"
                 className="ml-2 w-full focus:outline-none"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* LAST NAME */}
+          <div>
+            <label className="text-sm font-medium text-[var(--textDark)]">
+              Last Name
+            </label>
+            <div className="mt-1 flex items-center border border-[var(--borderLight)] rounded-lg px-3 py-2">
+              <User size={18} className="text-[var(--textLight)]" />
+              <input
+                type="text"
+                placeholder="Enter your last name"
+                className="ml-2 w-full focus:outline-none"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
               />
             </div>
           </div>
@@ -149,6 +149,23 @@ export default function RegisterPage() {
                 className="ml-2 w-full focus:outline-none"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* CONFIRM PASSWORD */}
+          <div>
+            <label className="text-sm font-medium text-[var(--textDark)]">
+              Confirm Password
+            </label>
+            <div className="mt-1 flex items-center border border-[var(--borderLight)] rounded-lg px-3 py-2">
+              <Lock size={18} className="text-[var(--textLight)]" />
+              <input
+                type="password"
+                placeholder="Re-enter your password"
+                className="ml-2 w-full focus:outline-none"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
           </div>

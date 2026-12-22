@@ -1,4 +1,4 @@
-export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
+export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "true";
 
 const STORAGE_KEY = "wcc_demo_user";
 
