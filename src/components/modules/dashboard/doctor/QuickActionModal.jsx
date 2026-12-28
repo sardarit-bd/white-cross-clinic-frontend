@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-
+import PatientSelect from "./PatientSelect";
 const patientField = { name: "patient", label: "Patient", type: "patient" };
 
 export const actionForms = {
@@ -90,7 +90,19 @@ export default function QuickActionModal({ actionKey, patients, onClose, onSubmi
       required: field.required !== false,
       className: inputClass,
     };
-
+    if (field.type === "patient" && actionKey === "prescription") {
+      return (
+        <PatientSelect
+          id={field.name}
+          options={patients}
+          value={values[field.name] || ""}
+          onChange={(value) =>
+            setValues((prev) => ({ ...prev, [field.name]: value }))
+          }
+          required={field.required !== false}
+        />
+      );
+    }
     if (field.type === "textarea") {
       return <textarea {...common} rows={3} value={values[field.name] || ""} onChange={handleChange} />;
     }
@@ -102,9 +114,12 @@ export default function QuickActionModal({ actionKey, patients, onClose, onSubmi
       return (
         <select {...common} value={values[field.name] || ""} onChange={handleChange}>
           <option value="">Select…</option>
-          {options.map((option) => (
-            <option key={option} value={option}>{option}</option>
-          ))}
+          {options.map((option) => {
+            const value = option.value ?? option;
+            return (
+              <option key={value} value={value}>{option.label ?? option}</option>
+            );
+          })}
         </select>
       );
     }
@@ -124,7 +139,7 @@ export default function QuickActionModal({ actionKey, patients, onClose, onSubmi
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[var(--textDark)]">{config.title}</h2>
+          <h2 className="text-lg font-semibold text-(--textDark)">{config.title}</h2>
           <button onClick={onClose} aria-label="Close" className="text-[var(--textLight)] hover:text-[var(--textDark)]">
             <X size={20} />
           </button>

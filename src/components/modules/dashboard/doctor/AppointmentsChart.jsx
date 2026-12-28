@@ -25,12 +25,12 @@ export default function AppointmentsChart({ data = [] }) {
   const maxValue = Math.max(...data.map((d) => d.value), 1);
 
   return (
-    <div className="p-5 bg-white rounded-xl shadow-[var(--shadowCard)]">
+    <div className="p-5 bg-white rounded-xl shadow-(--shadowCard)">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-[var(--textDark)]">
+        <h2 className="font-semibold text-(--textDark)">
           Weekly Appointments Overview
         </h2>
-        <span className="text-sm text-[var(--textLight)]">
+        <span className="text-sm text-(--textLight)">
           (Daily appointment count)
         </span>
       </div>
@@ -81,7 +81,7 @@ export default function AppointmentsChart({ data = [] }) {
         </svg>
 
         {/* Day labels */}
-        <div className="grid grid-cols-7 mt-1 text-center text-xs text-[var(--textLight)]">
+        <div className="grid grid-cols-7 mt-1 text-center text-xs text-(--textLight)">
           {data.map((d, i) => (
             <span key={i}>{d.day}</span>
           ))}

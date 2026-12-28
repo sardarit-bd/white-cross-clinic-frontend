@@ -3,10 +3,7 @@
 import { useState } from "react";
 import { Pill, CheckCircle2, XCircle, Search, Plus } from "lucide-react";
 import QuickActionModal from "@/components/modules/dashboard/doctor/QuickActionModal";
-import {
-  initialPrescriptions,
-  prescriptionPatients,
-} from "@/components/modules/dashboard/doctor/prescriptionsDemoData";
+import { usePrescriptions } from "@/hooks/usePrescriptions";
 
 const card = "rounded-xl border border-[var(--borderSoft)] bg-white shadow-[var(--shadowSoft)]";
 
@@ -24,7 +21,7 @@ const statusLabel = {
 
 function StatCard({ title, value, color, icon: Icon }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-[var(--borderSoft)] bg-white p-4 shadow-[var(--shadowSoft)]">
+    <div className="flex items-center gap-4 rounded-2xl border border-(--borderSoft) bg-white p-4 shadow-(--shadowSoft)">
       <div
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white"
         style={{ background: color }}
@@ -32,15 +29,23 @@ function StatCard({ title, value, color, icon: Icon }) {
         <Icon size={20} />
       </div>
       <div>
-        <p className="text-xs text-[var(--textLight)]">{title}</p>
-        <p className="text-2xl font-extrabold text-[var(--textDark)]">{value}</p>
+        <p className="text-xs text-(--textLight)">{title}</p>
+        <p className="text-2xl font-extrabold text-(--textDark)">{value}</p>
       </div>
     </div>
   );
 }
 
 export default function PrescriptionsPage() {
-  const [prescriptions, setPrescriptions] = useState(initialPrescriptions);
+  const {
+    prescriptions,
+    patients,
+    loading,
+    failed,
+    isCreating,
+    createPrescription,
+    updateStatus,
+  } = usePrescriptions();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
@@ -51,25 +56,23 @@ export default function PrescriptionsPage() {
     setTimeout(() => setToast(""), 3000);
   };
 
-  const setStatus = (id, status) =>
-    setPrescriptions((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
+  const setStatus = async (id, status) => {
+    try {
+      await updateStatus(id, status);
+    } catch (error) {
+      showToast(error.response?.data?.message || "Update failed");
+    }
+  };
 
-  const handleCreate = (values) => {
-    const issuedOn = new Date().toISOString().split("T")[0];
-    setPrescriptions((prev) => [
-      {
-        id: Date.now(),
-        issuedOn,
-        patient: values.patient,
-        medication: values.medication,
-        dose: values.dose,
-        instructions: values.instructions || "",
-        status: "active",
-      },
-      ...prev,
-    ]);
-    setShowForm(false);
-    showToast("Prescription issued (demo data).");
+  const handleCreate = async (values) => {
+    if (isCreating) return;
+    try {
+      await createPrescription(values);
+      setShowForm(false);
+      showToast("Prescription issued.");
+    } catch (error) {
+      showToast(error.response?.data?.message || "Could not issue prescription");
+    }
   };
 
   const count = (status) => prescriptions.filter((p) => p.status === status).length;
@@ -89,14 +92,14 @@ export default function PrescriptionsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--textDark)]">Prescriptions</h1>
-          <p className="text-sm text-[var(--textLight)]">
+          <h1 className="text-2xl font-bold text-(--textDark)">Prescriptions</h1>
+          <p className="text-sm text-(--textLight)">
             Issue, review and manage patient prescriptions
           </p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 rounded-lg bg-[var(--brandColor)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brandColorDark)]"
+          className="flex items-center gap-2 rounded-lg bg-(--brandColor) px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-(--brandColorDark)"
         >
           <Plus size={16} /> New prescription
         </button>
@@ -112,22 +115,22 @@ export default function PrescriptionsPage() {
       {/* List */}
       <section className={`${card} p-5`}>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-semibold text-[var(--textDark)]">All prescriptions</h2>
+          <h2 className="font-semibold text-(--textDark)">All prescriptions</h2>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--textMuted)]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--textMuted)" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search patient or medication…"
-                className="w-full rounded-lg border border-[var(--borderLight)] py-2 pl-9 pr-3 text-sm outline-none focus:border-[var(--brandColor)] sm:w-64"
+                className="w-full rounded-lg border border-(--borderLight) py-2 pl-9 pr-3 text-sm outline-none focus:border-(--brandColor) sm:w-64"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="rounded-lg border border-[var(--borderLight)] px-3 py-2 text-sm outline-none focus:border-[var(--brandColor)]"
+              className="rounded-lg border border-(--borderLight) px-3 py-2 text-sm outline-none focus:border-(--brandColor)"
             >
               <option value="all">All statuses</option>
               <option value="active">Active</option>
@@ -138,14 +141,18 @@ export default function PrescriptionsPage() {
         </div>
 
         {visible.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--textLight)]">
-            No prescriptions match your search. Clear the search or change the status filter.
+          <p className="py-10 text-center text-sm text-(--textLight)">
+            {loading
+              ? "Loading prescriptions…"
+              : failed
+                ? "Could not load prescriptions. Please refresh the page."
+                : "No prescriptions match your search. Clear the search or change the status filter."}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                <tr className="border-b border-(--borderLight) text-(--textLight)">
                   <th className="py-2 pr-3 font-medium">Issued</th>
                   <th className="py-2 pr-3 font-medium">Patient</th>
                   <th className="py-2 pr-3 font-medium">Medication</th>
@@ -157,7 +164,7 @@ export default function PrescriptionsPage() {
                 {visible.map((p) => (
                   <tr
                     key={p.id}
-                    className="border-b border-[var(--borderLight)] transition-colors hover:bg-[var(--brandColorLight)]"
+                    className="border-b border-(--borderLight) transition-colors hover:bg-(--brandColorLight)"
                   >
                     <td className="whitespace-nowrap py-3 pr-3 text-[var(--textLight)]">{p.issuedOn}</td>
                     <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{p.patient}</td>
@@ -203,7 +210,7 @@ export default function PrescriptionsPage() {
         <QuickActionModal
           key="prescription"
           actionKey="prescription"
-          patients={prescriptionPatients}
+          patients={patients}
           onClose={() => setShowForm(false)}
           onSubmit={handleCreate}
         />

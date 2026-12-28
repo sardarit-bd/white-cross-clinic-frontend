@@ -64,8 +64,8 @@ function StatCard({ title, value, color, icon: Icon }) {
       >
         <Icon size={20} />
       </div>
-      <p className="text-2xl font-extrabold text-[var(--textDark)]">{value}</p>
-      <p className="text-xs text-[var(--textLight)]">{title}</p>
+      <p className="text-2xl font-extrabold text-(--textDark)">{value}</p>
+      <p className="text-xs text-(--textLight)">{title}</p>
     </div>
   );
 }
@@ -109,7 +109,7 @@ export default function DoctorDashboard() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[var(--brandColor)] to-[var(--brandColorDark)] p-6 text-white shadow-[var(--shadowSoft)]">
+      <header className="rounded-2xl bg-linear-to-r from-(--brandColor) to-(--brandColorDark) p-6 text-white shadow-(--shadowSoft)">
         <p className="text-sm text-white/80">{today}</p>
         <h1 className="mt-1 text-2xl font-bold">Doctor Dashboard</h1>
         <p className="mt-1 text-sm text-white/80">
@@ -126,15 +126,15 @@ export default function DoctorDashboard() {
       </section>
 
       <section className={`${card} p-5`}>
-        <h2 className="mb-4 font-semibold text-[var(--textDark)]">Quick Actions</h2>
+        <h2 className="mb-4 font-semibold text-(--textDark)">Quick Actions</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {quickActions.map(({ key, title, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setActiveAction(key)}
-              className="group flex flex-col items-center gap-2 rounded-xl bg-[var(--bgLight)] px-3 py-4 text-center text-sm font-medium text-[var(--textDark)] transition-colors hover:bg-[var(--brandColorLight)]"
+              className="group flex flex-col items-center gap-2 rounded-xl bg-(--bgLight) px-3 py-4 text-center text-sm font-medium text-(--textDark) transition-colors hover:bg-(--brandColorLight)"
             >
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--brandColor)] shadow-[var(--shadowSoft)] transition-colors group-hover:bg-[var(--brandColor)] group-hover:text-white">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-(--brandColor) shadow-(--shadowSoft) transition-colors group-hover:bg-(--brandColor) group-hover:text-white">
                 <Icon size={18} />
               </span>
               {title}
@@ -144,10 +144,10 @@ export default function DoctorDashboard() {
       </section>
 
       <section className={`${card} p-5`}>
-        <h2 className="mb-4 font-semibold text-[var(--textDark)]">Today's Appointments Queue</h2>
+        <h2 className="mb-4 font-semibold text-(--textDark)">Today's Appointments Queue</h2>
 
         {(isLoading || isError || queue.length === 0) && (
-          <p className="py-8 text-center text-sm text-[var(--textLight)]">
+          <p className="py-8 text-center text-sm text-(--textLight)">
             {isLoading
               ? "Loading appointments…"
               : isError
@@ -160,15 +160,15 @@ export default function DoctorDashboard() {
           {queue.map((row) => (
             <li
               key={row.id}
-              className="flex flex-col gap-3 rounded-xl border border-[var(--borderLight)] p-4 transition-colors hover:bg-[var(--brandColorLight)] sm:flex-row sm:items-center"
+              className="flex flex-col gap-3 rounded-xl border border-(--borderLight) p-4 transition-colors hover:bg-(--brandColorLight) sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--brandColorLight)] text-sm font-bold text-[var(--brandColor)]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-(--brandColorLight) text-sm font-bold text-(--brandColor)">
                   {getInitials(row.patient)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-[var(--textDark)]">{row.patient}</p>
-                  <p className="truncate text-xs text-[var(--textLight)]">
+                  <p className="truncate font-medium text-(--textDark)">{row.patient}</p>
+                  <p className="truncate text-xs text-(--textLight)">
                     {row.time} · {row.type} · {row.reason}
                   </p>
                 </div>
@@ -182,7 +182,7 @@ export default function DoctorDashboard() {
                   <button
                     onClick={() => setQueueStatus(row.id, "in-consultation")}
                     disabled={updateStatus.isPending}
-                    className="rounded-lg bg-[var(--brandColor)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--brandColorDark)] disabled:opacity-50"
+                    className="rounded-lg bg-(--brandColor) px-4 py-2 text-xs font-medium text-white hover:bg-(--brandColorDark) disabled:opacity-50"
                   >
                     Start
                   </button>

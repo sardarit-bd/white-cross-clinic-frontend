@@ -79,12 +79,12 @@ export default function ChatWindow({ conversationId, onBack }) {
 
   if (!conversationId) {
     return (
-      <div className="hidden md:flex flex-1 flex-col items-center justify-center bg-[var(--bgLight)]">
+      <div className="hidden md:flex flex-1 flex-col items-center justify-center bg-(--bgLight)">
         <div className="text-center">
-          <h3 className="text-lg font-semibold text-[var(--textDark)] mb-2">
+          <h3 className="text-lg font-semibold text-(--textDark) mb-2">
             Select a conversation
           </h3>
-          <p className="text-[var(--textLight)]">
+          <p className="text-(--textLight)">
             Choose a chat from the list to start messaging
           </p>
         </div>
@@ -94,28 +94,28 @@ export default function ChatWindow({ conversationId, onBack }) {
 
   return (
     <div className={`
-      flex flex-col h-full bg-[var(--bgLight)] 
+      flex flex-col h-full bg-(--bgLight) 
       ${conversationId ? 'flex-1 flex' : 'hidden md:flex'}
     `}>
       {/* Header */}
-      <div className="bg-[var(--bgWhite)] border-b border-[var(--borderLight)] px-4 py-3">
+      <div className="bg-(--bgWhite) border-b border-(--borderLight) px-4 py-3">
         <div className="flex items-center gap-3">
           {/* Back button for mobile */}
           <button
             onClick={onBack}
-            className="md:hidden p-1 hover:bg-[var(--bgLight)] rounded"
+            className="md:hidden p-1 hover:bg-(--bgLight) rounded"
           >
-            <ArrowLeft size={20} className="text-[var(--textDark)]" />
+            <ArrowLeft size={20} className="text-(--textDark)" />
           </button>
 
-          <div className="w-10 h-10 rounded-full bg-[var(--brandColor)] flex items-center justify-center text-white font-semibold">
+          <div className="w-10 h-10 rounded-full bg-(--brandColor) flex items-center justify-center text-white font-semibold">
             {conversationData?.userName?.charAt(0) || conversationData?.userInfo?.name?.charAt(0) || "U"}
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-[var(--textDark)]">
+            <h3 className="font-semibold text-(--textDark)">
               {conversationData?.userName || conversationData?.userInfo?.name || "User"}
             </h3>
-            <p className="text-sm text-[var(--textMuted)]">
+            <p className="text-sm text-(--textMuted)">
               {conversationData?.userEmail || conversationData?.userInfo?.email || "No email"}
             </p>
           </div>
@@ -123,7 +123,7 @@ export default function ChatWindow({ conversationId, onBack }) {
       </div>
 
       {/* Messages area - Scrollable */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 bg-[var(--bgLight)]">
+      <div className="flex-1 overflow-y-auto px-4 py-4 bg-(--bgLight)">
         <div className="mx-auto space-y-3">
           {messages.map((m) => (
             <div
@@ -134,7 +134,7 @@ export default function ChatWindow({ conversationId, onBack }) {
               {/* Avatar - Hidden on mobile for sent messages */}
               <div className={`
                 w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold
-                ${m.sender === "admin" ? "bg-[var(--brandColor)]" : "bg-[var(--brandAccent)]"}
+                ${m.sender === "admin" ? "bg-(--brandColor)" : "bg-(--brandAccent)"}
                 ${m.sender === "admin" ? "hidden sm:flex" : "flex"}
               `}>
                 {m.sender === "admin" ? "A" :
@@ -147,15 +147,15 @@ export default function ChatWindow({ conversationId, onBack }) {
               {/* Message bubble */}
               <div
                 className={`max-w-[85%] sm:max-w-md px-4 py-2 rounded-2xl ${m.sender === "admin"
-                    ? "bg-[var(--brandColor)] text-[var(--textWhite)] rounded-tr-none"
-                    : "bg-[var(--bgWhite)] text-[var(--textDark)] border border-[var(--borderLight)] rounded-tl-none shadow-sm"
+                    ? "bg-(--brandColor) text-(--textWhite) rounded-tr-none"
+                    : "bg-(--bgWhite) text-(--textDark) border border-(--borderLight) rounded-tl-none shadow-sm"
                   }`}
               >
-                <p className="text-sm leading-relaxed break-words">{m.text}</p>
+                <p className="text-sm leading-relaxed wrap-break-word">{m.text}</p>
                 <div
                   className={`text-xs mt-1 ${m.sender === "admin"
                       ? "text-blue-100"
-                      : "text-[var(--textMuted)]"
+                      : "text-(--textMuted)"
                     }`}
                 >
                   {m.createdAt?.toDate().toLocaleTimeString([], {
@@ -171,14 +171,14 @@ export default function ChatWindow({ conversationId, onBack }) {
       </div>
 
       {/* Input area - Fixed at bottom */}
-      <div className="bg-[var(--bgWhite)] border-t border-[var(--borderLight)] px-4 py-4">
+      <div className="bg-(--bgWhite) border-t border-(--borderLight) px-4 py-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex gap-3 items-end">
             {/* Input field */}
             <div className="flex-1 relative">
               <textarea
                 ref={textareaRef}
-                className="w-full border border-[var(--borderLight)] rounded-2xl px-4 py-3 pr-12 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--brandColor)] focus:border-transparent bg-[var(--bgLight)]"
+                className="w-full border border-(--borderLight) rounded-2xl px-4 py-3 pr-12 resize-none focus:outline-none focus:ring-2 focus:ring-(--brandColor) focus:border-transparent bg-(--bgLight)"
                 placeholder="Type a message..."
                 rows="1"
                 value={input}
@@ -196,8 +196,8 @@ export default function ChatWindow({ conversationId, onBack }) {
               onClick={handleSend}
               disabled={!input.trim()}
               className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${input.trim()
-                  ? "bg-[var(--brandColor)] hover:bg-[var(--brandColorDark)] text-white"
-                  : "bg-[var(--bgGray)] text-[var(--textMuted)] cursor-not-allowed"
+                  ? "bg-(--brandColor) hover:bg-(--brandColorDark) text-white"
+                  : "bg-(--bgGray) text-(--textMuted) cursor-not-allowed"
                 }`}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

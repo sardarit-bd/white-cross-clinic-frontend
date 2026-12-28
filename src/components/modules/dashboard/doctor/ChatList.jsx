@@ -34,8 +34,8 @@ export default function ChatList({ onSelect, selectedChat }) {
       ${selectedChat ? 'hidden md:flex' : 'flex'}
     `}>
       {/* Header */}
-      <div className="p-4 pb-6 border-b border-[var(--borderLight)] bg-white">
-        <h2 className="font-bold text-xl text-[var(--brandColor)]">
+      <div className="p-4 pb-6 border-b border-(--borderLight) bg-white">
+        <h2 className="font-bold text-xl text-(--brandColor)">
           Conversations
         </h2>
       </div>
@@ -52,11 +52,11 @@ export default function ChatList({ onSelect, selectedChat }) {
           <div
             key={c.id}
             className={`
-              group flex items-start justify-between p-3 border-b border-[var(--borderLight)]
-              cursor-pointer transition-all border-r border-[var(--borderLight)]
+              group flex items-start justify-between p-3 border-b border-(--borderLight)
+              cursor-pointer transition-all border-r 
               ${selectedChat === c.id 
-                ? 'bg-[var(--brandColorLight)] border-[var(--brandColor)]' 
-                : 'bg-white hover:bg-[var(--bgLight)]'
+                ? 'bg-(--brandColorLight) border-(--brandColor)' 
+                : 'bg-white hover:bg-(--bgLight)'
               }
             `}
             onClick={() => onSelect(c.id)}
@@ -64,10 +64,10 @@ export default function ChatList({ onSelect, selectedChat }) {
             {/* Chat Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-[var(--textDark)] truncate">
+                <p className="text-sm font-semibold text-(--textDark) truncate">
                   {c.userName || c.userInfo?.name || "Guest User"}
                 </p>
-                <span className="text-xs text-[var(--textMuted)]">
+                <span className="text-xs text-(--textMuted)">
                   {c.updatedAt?.toDate().toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit'
@@ -75,18 +75,18 @@ export default function ChatList({ onSelect, selectedChat }) {
                 </span>
               </div>
 
-              <p className="text-xs text-[var(--textLight)] mt-1 truncate">
+              <p className="text-xs text-(--textLight) mt-1 truncate">
                 {c.userEmail || c.userInfo?.email || "No email"}
               </p>
 
-              <p className="text-xs text-[var(--textMuted)] mt-1 truncate">
+              <p className="text-xs text-(--textMuted) mt-1 truncate">
                 {c.lastMessage || "No messages"}
               </p>
 
               {/* Unread badge */}
               {c.unreadForAdmin && (
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="px-2 py-1 text-[10px] rounded-full bg-[var(--brandColor)] text-white">
+                  <span className="px-2 py-1 text-[10px] rounded-full bg-(--brandColor) text-white">
                     New
                   </span>
                 </div>
@@ -101,7 +101,7 @@ export default function ChatList({ onSelect, selectedChat }) {
               }}
               className="
                 opacity-0 group-hover:opacity-100 transition 
-                text-[var(--brandRed)] hover:text-red-700 ml-2
+                text-(--brandRed) hover:text-red-700 ml-2
               "
             >
               <Trash2 size={16} />

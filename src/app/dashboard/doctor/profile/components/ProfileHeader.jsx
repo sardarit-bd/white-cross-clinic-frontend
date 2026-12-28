@@ -1,78 +1,89 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { User, Mail, MapPin, Phone, Award, FileText } from "lucide-react";
+import { User, Mail, MapPin, Phone, Award, Briefcase } from "lucide-react";
 import Image from "next/image";
 
 export default function ProfileHeader({ doctorData }) {
-    const user = doctorData || {};
-    
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl shadow-xl mb-6 overflow-hidden"
-        >
-            {/* Cover Background */}
-            <div className="h-32 bg-[var(--brandColor)]"></div>
-            
-            <div className="px-6 pb-6">
-                {/* Avatar and Basic Info */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 -mt-16">
-                    <div className="relative">
-                        <div className="w-28 h-28 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white">
-                            {user.avatar ? (
-                                <Image
-                                    src={user.avatar}
-                                    alt={user.name}
-                                    width={112}
-                                    height={112}
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                                    <User size={40} className="text-gray-400" />
-                                </div>
-                            )}
-                        </div>
-                        {user.verified && (
-                            <div className="absolute -bottom-2 -right-2">
-                                <span className="px-3 py-1 bg-green-500 text-white text-xs font-semibold rounded-full shadow-lg">
-                                    Verified
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                    
-                    <div className="flex-1 pt-4 sm:pt-0">
-                        <h2 className="text-2xl font-bold text-gray-800">
-                            {user.name || "Doctor Name"}
-                        </h2>
-                        <p className="text-gray-500 flex items-center gap-1 mt-1">
-                            <Mail size={14} />
-                            {user.email || "No email provided"}
-                        </p>
-                    </div>
+  const user = doctorData || {};
+  const info = user.doctorInfo || {};
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="overflow-hidden rounded-2xl border border-(--borderSoft) bg-white shadow-(--shadowSoft)"
+    >
+      <div className="h-20 sm:h-28 bg-linear-to-r from-(--brandColor) to-(--brandColorDark)" />
+
+      <div className="px-4 pb-5 sm:px-6">
+        <div className="-mt-12 flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:gap-5 sm:text-left">
+          <div className="relative shrink-0">
+            <div className="h-24 w-24 sm:h-28 sm:w-28 overflow-hidden rounded-full border-4 border-white bg-gray-100 shadow-md">
+              {user.avatar ? (
+                <Image
+                  src={user.avatar}
+                  alt={user.name}
+                  width={112}
+                  height={112}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  <User size={40} className="text-gray-400" />
                 </div>
-                
-                {/* Contact Info */}
-                {(doctorData?.phone || doctorData?.address) && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gray-100">
-                        {doctorData?.phone && (
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <Phone size={16} className="text-blue-500" />
-                                {doctorData.phone}
-                            </div>
-                        )}
-                        {doctorData?.address && (
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <MapPin size={16} className="text-blue-500" />
-                                {doctorData.address}
-                            </div>
-                        )}
-                    </div>
-                )}
+              )}
             </div>
-        </motion.div>
-    );
+            {user.verified && (
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-(--brandAccent) px-2.5 py-0.5 text-xs font-semibold text-white">
+                Verified
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1 sm:pt-14">
+            <h2 className="wrap-break-word text-xl sm:text-2xl font-bold text-(--textDark)">
+              {user.name || "Doctor Name"}
+            </h2>
+
+            {(info.designation || info.yearsOfExperience) && (
+              <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
+                {info.designation && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-(--brandColorLight) px-3 py-1 text-xs font-medium text-(--brandColorDark)">
+                    <Award size={13} />
+                    {info.designation}
+                  </span>
+                )}
+                {info.yearsOfExperience && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-(--brandColorLight) px-3 py-1 text-xs font-medium text-(--brandColorDark)">
+                    <Briefcase size={13} />
+                    Experience: {info.yearsOfExperience}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2 border-t border-gray-100 pt-4 text-sm text-gray-600 sm:flex-row sm:flex-wrap sm:gap-x-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <Mail size={16} className="shrink-0 text-(--brandColor)" />
+            <span className="break-all">{user.email || "No email provided"}</span>
+          </div>
+          {user.phone && (
+            <div className="flex items-center gap-2">
+              <Phone size={16} className="shrink-0 text-(--brandColor)" />
+              {user.phone}
+            </div>
+          )}
+          {user.address && (
+            <div className="flex min-w-0 items-center gap-2">
+              <MapPin size={16} className="shrink-0 text-(--brandColor)" />
+              <span className="wrap-break-word">{user.address}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
 }
