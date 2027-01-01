@@ -31,3 +31,15 @@ export const usePatientPrescriptions = () =>
     queryKey: ["patient-prescriptions"],
     queryFn: () => fetchData("/v1/patients/me/prescriptions"),
   });
+
+export const usePatientInvoices = () =>
+  useQuery({
+    queryKey: ["patient-invoices"],
+    queryFn: () => fetchData("/v1/patients/me/invoices"),
+  });
+
+export const usePatientMedicalRecords = () =>
+  useQuery({
+    queryKey: ["patient-medical-records"],
+    queryFn: () => fetchData("/v1/patients/me/medical-records"),
+  });

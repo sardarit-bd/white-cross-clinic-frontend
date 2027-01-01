@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Calendar, HeartPulse, FileText, ChevronRight, X, User } from "lucide-react";
+import { Search, Calendar, HeartPulse, FileText, ChevronRight, X, User, Activity } from "lucide-react";
 
 import UpdateConditionForm from "@/components/modules/dashboard/doctor/patients/UpdateConditionForm";
 import PDFViewerModal from "@/components/modules/dashboard/doctor/patients/PDFViewerModal";
+import PrescriptionUpload from "@/components/modules/dashboard/doctor/patients/PrescriptionUpload";
 import { useDoctorPatients } from "@/hooks/useDoctorPatients";
 
 const tabs = [
@@ -12,6 +13,8 @@ const tabs = [
   { id: "reports", label: "Reports" },
   { id: "prescription", label: "Prescription" },
 ];
+
+const defaultStatusTone = "border-[var(--borderLight)] text-[var(--textMedium)]";
 
 const getInitials = (name) =>
   name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
@@ -105,7 +108,7 @@ export default function DoctorPatientManagementPage() {
       {selected && (
         <div
           className="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-          onClick={() => setSelected(null)}
+          onClick={() => setSelectedId(null)}
         >
           <div
             className="animate-slideUp flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-[var(--shadowStrong)]"
@@ -117,7 +120,7 @@ export default function DoctorPatientManagementPage() {
               style={{ background: "var(--brandGradient)" }}
             >
               <button
-                onClick={() => setSelected(null)}
+                onClick={() => setSelectedId(null)}
                 aria-label="Close"
                 className="absolute right-4 top-4 rounded-full p-1.5 text-white/90 transition-colors hover:bg-white/20"
               >
@@ -136,9 +139,11 @@ export default function DoctorPatientManagementPage() {
                 </div>
               </div>
 
-              <span className="mt-4 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
+              {selected.status && (
+                <span className="mt-4 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
                 {selected.status}
               </span>
+              )}
             </div>
 
             {/* Tabs */}
@@ -154,7 +159,7 @@ export default function DoctorPatientManagementPage() {
                   }`}
                 >
                   {t.label}
-                  {t.id === "reports" && ` (${selected.reports.length})`}
+                  {t.id === "reports" && ` (${reports.length})`}
                   {tab === t.id && (
                     <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-[var(--brandColor)]" />
                   )}
@@ -171,7 +176,7 @@ export default function DoctorPatientManagementPage() {
                     { label: "Age", value: `${selected.age} years`, icon: User },
                     { label: "Last Visit", value: selected.lastVisit, icon: Calendar },
                     { label: "Condition", value: selected.condition, icon: HeartPulse },
-                    { label: "Status", value: selected.status, icon: Activity },
+                    { label: "Status", value: selected.status ?? "-", icon: Activity },
                   ].map(({ label, value, icon: Icon }) => (
                     <div
                       key={label}
@@ -184,7 +189,7 @@ export default function DoctorPatientManagementPage() {
                       {label === "Status" ? (
                         <span
                           className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${
-                            statusTone[value] || defaultStatusTone
+                            defaultStatusTone
                           }`}
                         >
                           {value}
@@ -199,15 +204,16 @@ export default function DoctorPatientManagementPage() {
                 <UpdateConditionForm
                   patientId={selected.id}
                   initialCondition={selected.condition}
+                  initialNotes={selected.notes}
                 />
               </div>
 
               {/* Reports */}
               <div className={tab === "reports" ? "block space-y-3" : "hidden"}>
-                {selected.reports.map((report, index) => (
+                {reports.map((report, index) => (
                   <div
                     key={index}
-                    onClick={() => openPDFViewer(selected.reports, index)}
+                    onClick={() => openPDFViewer(reports, index)}
                     className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--borderLight)] bg-white p-4 transition hover:border-[var(--brandColor)] hover:bg-[var(--brandColorLight)]"
                   >
                     <div className="flex items-center gap-3">
@@ -222,7 +228,7 @@ export default function DoctorPatientManagementPage() {
                     <ChevronRight size={18} className="text-[var(--textLight)]" />
                   </div>
                 ))}
-                {selected.reports.length === 0 && (
+                {reports.length === 0 && (
                   <p className="py-8 text-center text-[var(--textLight)]">No reports available</p>
                 )}
               </div>

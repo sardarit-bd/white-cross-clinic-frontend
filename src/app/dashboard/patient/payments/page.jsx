@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import toast from "react-hot-toast";
 import { Receipt, CheckCircle2, FileText, Download } from "lucide-react";
 import {
@@ -9,47 +8,56 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/modules/dashboard/patient/PatientUI";
-
-// For "Due" invoices `date` is the due date, for "Paid" invoices it is the payment date.
-const initialInvoices = [
-  { id: "INV-1042", label: "Blood test panel", amount: 85, status: "Due", date: "5 Dec 2026" },
-  { id: "INV-1038", label: "GP consultation", amount: 60, status: "Due", date: "12 Dec 2026" },
-  { id: "INV-1021", label: "Vaccination", amount: 45, status: "Paid", date: "18 Nov 2026" },
-  { id: "INV-1009", label: "Physiotherapy session", amount: 70, status: "Paid", date: "2 Nov 2026" },
-  { id: "INV-0990", label: "Vitamin D test", amount: 39, status: "Paid", date: "14 Oct 2026" },
-];
+import { usePatientInvoices } from "@/hooks/usePatientPortal";
 
 const money = (n) => `£${n.toFixed(2)}`;
-const today = () =>
-  new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+const getStatus = ({ paymentStatus, orderStatus }) => {
+  if (paymentStatus === "paid") return "Paid";
+  if (paymentStatus === "refunded") return "Refunded";
+  if (paymentStatus === "partially_refunded") return "Partly refunded";
+  return orderStatus === "cancelled" ? "Cancelled" : "Due";
+};
+
+const toInvoice = (order) => {
+  const status = getStatus(order);
+  const unpaid = status === "Due" || status === "Cancelled";
+  return {
+    id: order.id,
+    number: order.orderNumber,
+    label: order.description,
+    amount: order.amount,
+    status,
+    date: unpaid
+      ? `Ordered ${formatDate(order.createdAt)}`
+      : formatDate(order.paidAt ?? order.createdAt),
+  };
+};
+
+const statusTone = { Paid: "green", Due: "yellow" };
+
+const pay = () => toast("Online payment is not available yet");
 
 export default function PatientPayments() {
-  const [invoices, setInvoices] = useState(initialInvoices);
+  const { data = [], isLoading, isError } = usePatientInvoices();
+  const invoices = data.map(toInvoice);
 
   const due = invoices.filter((i) => i.status === "Due");
   const outstandingTotal = due.reduce((sum, i) => sum + i.amount, 0);
   const paidTotal = invoices.filter((i) => i.status === "Paid").reduce((sum, i) => sum + i.amount, 0);
-
-  const pay = (id) => {
-    setInvoices((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, status: "Paid", date: today() } : i))
-    );
-    toast.success("Demo: payment received");
-  };
-
-  const payAll = () => {
-    setInvoices((prev) =>
-      prev.map((i) => (i.status === "Due" ? { ...i, status: "Paid", date: today() } : i))
-    );
-    toast.success("Demo: all outstanding invoices paid");
-  };
+  const emptyMessage =
+    (isLoading && "Loading invoices...") ||
+    (isError && "Could not load invoices.") ||
+    (invoices.length === 0 && "No invoices found");
 
   return (
     <div className="space-y-6">
       <PageHeader title="Payments" subtitle="Your invoices and payment history">
         {due.length > 0 && (
           <button
-            onClick={payAll}
+            onClick={pay}
             className="rounded-lg bg-[var(--brandAccent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--btnAccentHover)]"
           >
             Pay all outstanding ({money(outstandingTotal)})
@@ -78,24 +86,25 @@ export default function PatientPayments() {
           <tbody>
             {invoices.map((i) => (
               <tr key={i.id} className="border-b border-[var(--borderLight)] transition-colors hover:bg-[var(--brandColorLight)]">
-                <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{i.id}</td>
+                <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{i.number}</td>
                 <td className="py-3 pr-3 text-[var(--textMedium)]">{i.label}</td>
                 <td className="py-3 pr-3 text-[var(--textLight)]">{i.date}</td>
                 <td className="py-3 pr-3 font-semibold text-[var(--textDark)]">{money(i.amount)}</td>
                 <td className="py-3 pr-3">
-                  <Badge tone={i.status === "Paid" ? "green" : "yellow"}>{i.status}</Badge>
+                  <Badge tone={statusTone[i.status]}>{i.status}</Badge>
                 </td>
                 <td className="py-3">
-                  {i.status === "Due" ? (
+                  {i.status === "Due" && (
                     <button
-                      onClick={() => pay(i.id)}
+                      onClick={pay}
                       className="rounded-lg bg-[var(--brandColor)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--brandColorDark)]"
                     >
                       Pay now
                     </button>
-                  ) : (
+                  )}
+                  {i.status !== "Due" && i.status !== "Cancelled" && (
                     <button
-                      onClick={() => toast("Demo: receipt download would start here")}
+                      onClick={() => toast("Receipt download is not available yet")}
                       className="flex items-center gap-1.5 rounded-lg border border-[var(--brandColor)] px-3 py-1.5 text-xs font-medium text-[var(--brandColor)] transition-colors hover:bg-[var(--brandColorLight)]"
                     >
                       <Download size={14} /> Receipt
@@ -106,6 +115,9 @@ export default function PatientPayments() {
             ))}
           </tbody>
         </table>
+        {emptyMessage && (
+          <p className="py-8 text-center text-[var(--textLight)]">{emptyMessage}</p>
+        )}
       </div>
     </div>
   );
