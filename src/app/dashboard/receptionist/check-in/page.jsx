@@ -3,53 +3,73 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
-import {
-  initialAppointments,
-  initialQueue,
-  doctors,
-  nowTime,
-} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+import { useDoctors, useFrontDeskAppointments, usePatientSearch, todayKey } from "@/hooks/useReception";
+
+const emptyWalkIn = { patientId: "", doctorId: "" };
+const statusLabels = { scheduled: "Scheduled", waiting: "Waiting", in_consultation: "With Doctor" };
+
+const formatTime = (time) =>
+  new Date("1970-01-01T" + time).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 
 export default function ReceptionCheckInPage() {
-  const [appointments, setAppointments] = useState(initialAppointments);
-  const [queue, setQueue] = useState(initialQueue);
   const [query, setQuery] = useState("");
-  const [walkIn, setWalkIn] = useState({ patient: "", doctor: doctors[0] });
+  const [walkIn, setWalkIn] = useState(emptyWalkIn);
+  const [search, setSearch] = useState("");
+  const { data: patients = [] } = usePatientSearch(search);
+  const { data: doctors = [] } = useDoctors();
+  const { items, book, updateStatus } = useFrontDeskAppointments();
 
-  const awaiting = appointments.filter(
-    (a) =>
-      a.day === 0 &&
-      (a.status === "Scheduled" || a.status === "Confirmed") &&
-      a.patient.toLowerCase().includes(query.toLowerCase()),
+  const today = items
+    .filter((a) => a.date === todayKey())
+    .map((a) => ({
+      id: a.id,
+      patient: a.patient.firstName + " " + a.patient.lastName,
+      doctor: a.doctorName,
+      service: a.reason || "-",
+      time: formatTime(a.time),
+      status: statusLabels[a.status],
+    }));
+
+  const awaiting = today.filter(
+    (a) => a.status === "Scheduled" && a.patient.toLowerCase().includes(query.toLowerCase()),
   );
+  const queue = today.filter((a) => a.status === "Waiting" || a.status === "With Doctor");
 
-  const checkIn = (appt) => {
-    setAppointments((prev) => prev.map((a) => (a.id === appt.id ? { ...a, status: "Checked In" } : a)));
-    setQueue((prev) => [
-      ...prev,
-      { id: Date.now(), patient: appt.patient, doctor: appt.doctor, arrived: nowTime(), status: "Waiting" },
-    ]);
-    toast.success(`${appt.patient} checked in`);
-  };
+  const checkIn = (appt) =>
+    updateStatus(
+      { id: appt.id, status: "waiting" },
+      { onSuccess: () => toast.success(`${appt.patient} checked in`) },
+    );
 
   const addWalkIn = (e) => {
     e.preventDefault();
-    if (!walkIn.patient.trim()) {
-      toast.error("Enter the patient name");
+    if (!walkIn.patientId || !walkIn.doctorId) {
+      toast.error("Select a patient and a doctor");
       return;
     }
-    setQueue((prev) => [
-      ...prev,
-      { id: Date.now(), patient: walkIn.patient.trim(), doctor: walkIn.doctor, arrived: nowTime(), status: "Waiting" },
-    ]);
-    toast.success(`${walkIn.patient.trim()} added to the waiting room`);
-    setWalkIn({ patient: "", doctor: doctors[0] });
+    book(
+      {
+        ...walkIn,
+        date: todayKey(),
+        time: new Date().toTimeString().slice(0, 5),
+        reason: "Walk-in",
+      },
+      {
+        onSuccess: (response) => {
+          updateStatus(
+            { id: response.data.data.id, status: "waiting" },
+            { onSuccess: () => toast.success("Added to the waiting room") },
+          );
+          setWalkIn(emptyWalkIn);
+          setSearch("");
+        },
+      },
+    );
   };
 
-  const sendToDoctor = (id) =>
-    setQueue((prev) => prev.map((q) => (q.id === id ? { ...q, status: "With Doctor" } : q)));
+  const sendToDoctor = (id) => updateStatus({ id, status: "in_consultation" });
 
-  const finish = (id) => setQueue((prev) => prev.filter((q) => q.id !== id));
+  const finish = (id) => updateStatus({ id, status: "consulted" });
 
   return (
     <div className="space-y-6">
@@ -98,21 +118,40 @@ export default function ReceptionCheckInPage() {
           <form onSubmit={addWalkIn} className={`${card} p-5`}>
             <h2 className="mb-4 font-semibold text-[var(--textDark)]">Walk-in Patient</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Field label="Patient name">
+              <Field label="Patient">
                 <input
-                  value={walkIn.patient}
-                  onChange={(e) => setWalkIn({ ...walkIn, patient: e.target.value })}
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setWalkIn({ ...walkIn, patientId: "" });
+                  }}
+                  placeholder="Search name, phone or email"
                   className={inputClass}
                 />
+                <select
+                  value={walkIn.patientId}
+                  onChange={(e) => setWalkIn({ ...walkIn, patientId: e.target.value })}
+                  className={`${inputClass} mt-2`}
+                >
+                  <option value="">Select patient</option>
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.firstName} {p.lastName} ({p.email})
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field label="Doctor">
                 <select
-                  value={walkIn.doctor}
-                  onChange={(e) => setWalkIn({ ...walkIn, doctor: e.target.value })}
+                  value={walkIn.doctorId}
+                  onChange={(e) => setWalkIn({ ...walkIn, doctorId: e.target.value })}
                   className={inputClass}
                 >
+                  <option value="">Select doctor</option>
                   {doctors.map((d) => (
-                    <option key={d}>{d}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.firstName} {d.lastName}
+                    </option>
                   ))}
                 </select>
               </Field>
@@ -137,7 +176,7 @@ export default function ReceptionCheckInPage() {
                   <div>
                     <p className="font-medium text-[var(--textDark)]">{q.patient}</p>
                     <p className="text-sm text-[var(--textLight)]">
-                      {q.doctor} · arrived {q.arrived}
+                      {q.doctor} · booked for {q.time}
                     </p>
                   </div>
                   <StatusBadge status={q.status} />
