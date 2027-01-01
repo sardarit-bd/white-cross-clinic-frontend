@@ -2,31 +2,49 @@
 
 import { useState } from "react";
 import { Calendar, Clock, MapPin, User, Search, Filter, Plus, Video, Phone, MoreVertical, Edit, Trash2, Download } from "lucide-react";
-import { useDoctorAppointment, useDoctorAppointmentByPatient } from "@/hooks/useDoctorAppointment";
-import dayjs from "dayjs";
+import { usePatientAppointments } from "@/hooks/usePatientPortal";
 import toast from "react-hot-toast";
 
+const TYPE_LABELS = {
+  in_person: "In Place",
+  video_call: "Video Call",
+  phone_call: "Phone Call",
+};
+
+const STATUS_LABELS = {
+  scheduled: "Scheduled",
+  waiting: "Waiting",
+  in_consultation: "In consultation",
+  consulted: "Consulted",
+  cancelled: "Cancelled",
+};
+
+const CLINIC_ADDRESS =
+  "Meanwhile Garden Medical Centre Westbourne Park 5 Elkstone Rd, London";
+
+const formatTime = (time) =>
+  new Date(`1970-01-01T${time}`).toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 export default function MyAppointments() {
-  // const { data: appointment } = useDoctorAppointmentByPatient()
-  const { deleteAppointment, doctorAppointmentByPatient: appointment } = useDoctorAppointment()
+  const { appointments: records, isLoading, isError, cancelAppointment: cancelMutation } =
+    usePatientAppointments();
   const [filterDate, setFilterDate] = useState("");
 
-  const appointments = appointment?.map((app) => {
-    return {
-      id: app?._id,
-      patientName: app?.name,
-      specialty: app?.category?.name,
-      day: app?.day,
-      from: app?.from,
-      to: app?.to,
-      type: app?.type || "In Place",
-      status: "Pending",
-      location: "Meanwhile Garden Medical Centre Westbourne Park 5 Elkstone Rd, London",
-      notes: app?.note,
-      date: app?.date,
-      confirmed: app?.confirmed
-    }
-  })
+  const appointments = records?.map((app) => ({
+    id: app.id,
+    patientName: app.doctorName,
+    specialty: app.department,
+    day: new Date(`${app.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long" }),
+    from: formatTime(app.time),
+    type: TYPE_LABELS[app.type],
+    status: app.status,
+    location: app.type === "in_person" ? CLINIC_ADDRESS : "",
+    notes: app.reason,
+    date: app.date,
+  }));
 
   // Filter appointments based on active tab and search
   const filteredAppointments = filterDate
@@ -57,14 +75,14 @@ export default function MyAppointments() {
 
 
 const cancelAppointment = async (id) => {
-  const res = await deleteAppointment.mutateAsync(id)
-  if(res?.data?.success){
-    toast.success("Appintment is Deleted.")
-  }else{
-    toast.error("Something Wrong.Contact to Admin.")
-    console.log(res)
-  }
-}
+    try {
+      await cancelMutation.mutateAsync(id);
+      toast.success("Appointment cancelled.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not cancel the appointment.");
+    }
+  };
+
   return (
     <div className="p-6">
 
@@ -91,7 +109,11 @@ const cancelAppointment = async (id) => {
 
         {/* Appointments List */}
         <div className="space-y-4">
-          {filteredAppointments?.length === 0 ? (
+          {isLoading || isError ? (
+            <p className="py-8 text-center text-[var(--textLight)]">
+              {isLoading ? "Loading appointments..." : "Could not load appointments."}
+            </p>
+          ) : filteredAppointments?.length === 0 ? (
             <div className="bg-white rounded-xl shadow-[var(--shadowCard)] p-12 text-center">
               <Calendar className="mx-auto text-[var(--textMuted)] mb-4" size={48} />
               <h3 className="text-lg font-semibold text-[var(--textDark)] mb-2">
@@ -116,19 +138,18 @@ const cancelAppointment = async (id) => {
                           {appointment.patientName}
                         </h3>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium border`}>
-                          {console.log(appointment.confirmed)}
-                          {appointment.confirmed ? "Confirmed" : "Pending"}
+                          {STATUS_LABELS[appointment.status]}
                         </span>
                       </div>
                       <p className="text-[var(--textLight)] mb-2">{appointment.specialty}</p>
                       <div className="flex items-center gap-4 text-sm text-[var(--textLight)]">
                         <div className="flex items-center gap-1">
                           <Calendar size={14} />
-                          <span>{appointment.day} - {appointment?.date ? dayjs(appointment?.date).format("YYYY-MM-DD") : dayjs(new Date.now()).format("YYYY-MM-DD")}</span>
+                          <span>{appointment.day} - {appointment.date}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Clock size={14} />
-                          <span>{appointment.from} - ({appointment.to})</span>
+                          <span>{appointment.from}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           {getTypeIcon(appointment.type)}
@@ -149,18 +170,13 @@ const cancelAppointment = async (id) => {
                     <div className="flex gap-2">
                       <button
                         onClick={() => cancelAppointment(appointment.id)}
-                        className="p-2 text-[var(--textLight)] hover:text-red-600 transition-colors"
+                        disabled={!["scheduled", "waiting"].includes(appointment.status)}
+                        className="p-2 text-[var(--textLight)] hover:text-red-600 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                         title="Cancel"
                       >
                         <Trash2 size={18} />
                       </button>
                     </div>
-
-                    {appointment.confirmed && (
-                      <button className="flex items-center gap-2 bg-green-100 text-green-700 px-3 py-2 rounded-lg hover:bg-green-200 transition-colors">
-                        Confirmed
-                      </button>
-                    )}
                   </div>
                 </div>
 
