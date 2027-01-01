@@ -3,59 +3,83 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
-import {
-  initialAppointments,
-  doctors,
-  services,
-  timeSlots,
-  getDayLabel,
-} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+import { services, timeSlots, getDayLabel } from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+import { useDoctors, useFrontDeskAppointments, usePatientSearch, todayKey } from "@/hooks/useReception";
 
-const filters = ["All", "Scheduled", "Confirmed", "Checked In", "Cancelled"];
+const filters = ["All", "Scheduled", "Checked In", "Cancelled"];
 const dayOptions = [0, 1, 2, 3, 4, 5, 6];
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-const emptyForm = {
-  patient: "",
-  doctor: doctors[0],
-  service: services[0].name,
-  day: 0,
-  time: timeSlots[0],
+const emptyForm = { patientId: "", doctorId: "", service: services[0].name, day: 0, time: timeSlots[0] };
+
+const statusLabels = {
+  scheduled: "Scheduled",
+  waiting: "Checked In",
+  in_consultation: "With Doctor",
+  consulted: "Completed",
+  cancelled: "Cancelled",
+};
+
+const to24 = (slot) => {
+  const [clock, half] = slot.split(" ");
+  const [hour, minute] = clock.split(":");
+  const h = (Number(hour) % 12) + (half === "PM" ? 12 : 0);
+  return String(h).padStart(2, "0") + ":" + minute;
+};
+
+const formatTime = (time) =>
+  new Date("1970-01-01T" + time).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+
+const dateFor = (offset) => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return date.toLocaleDateString("en-CA");
 };
 
 export default function ReceptionBookingsPage() {
-  const [appointments, setAppointments] = useState(initialAppointments);
   const [form, setForm] = useState(emptyForm);
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
+  const { data: patients = [] } = usePatientSearch(search);
+  const { data: doctors = [] } = useDoctors();
+  const { items, book, updateStatus: changeStatus } = useFrontDeskAppointments();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.patient.trim()) {
-      toast.error("Enter the patient name");
+    if (!form.patientId || !form.doctorId) {
+      toast.error("Select a patient and a doctor");
       return;
     }
-    const clash = appointments.some(
-      (a) =>
-        a.doctor === form.doctor &&
-        a.day === Number(form.day) &&
-        a.time === form.time &&
-        a.status !== "Cancelled",
+    book(
+      {
+        patientId: form.patientId,
+        doctorId: form.doctorId,
+        date: dateFor(Number(form.day)),
+        time: to24(form.time),
+        reason: form.service,
+      },
+      {
+        onSuccess: () => {
+          setForm(emptyForm);
+          toast.success("Appointment booked");
+        },
+      },
     );
-    if (clash) {
-      toast.error("That doctor already has a booking at this time");
-      return;
-    }
-    setAppointments([
-      { id: Date.now(), ...form, patient: form.patient.trim(), day: Number(form.day), status: "Scheduled" },
-      ...appointments,
-    ]);
-    setForm(emptyForm);
-    toast.success("Appointment booked");
   };
 
-  const updateStatus = (id, status) =>
-    setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+  const updateStatus = (id, status) => changeStatus({ id, status });
 
-  const visible = appointments.filter((a) => filter === "All" || a.status === filter);
+  const visible = items
+    .map((a) => ({
+      id: a.id,
+      patient: a.patient.firstName + " " + a.patient.lastName,
+      doctor: a.doctorName,
+      service: a.reason || "-",
+      day: Math.round((new Date(a.date) - new Date(todayKey())) / DAY_MS),
+      time: formatTime(a.time),
+      status: statusLabels[a.status],
+    }))
+    .filter((a) => filter === "All" || a.status === filter);
 
   return (
     <div className="space-y-6">
@@ -64,17 +88,32 @@ export default function ReceptionBookingsPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <form onSubmit={handleSubmit} className={`${card} space-y-3 p-5`}>
           <h2 className="font-semibold text-[var(--textDark)]">New Appointment</h2>
-          <Field label="Patient name *">
+          <Field label="Patient *">
             <input
-              value={form.patient}
-              onChange={(e) => setForm({ ...form, patient: e.target.value })}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setForm({ ...form, patientId: "" });
+              }}
+              placeholder="Search name, phone or email"
               className={inputClass}
             />
+            <select
+              value={form.patientId}
+              onChange={(e) => setForm({ ...form, patientId: e.target.value })}
+              className={inputClass + " mt-2"}
+            >
+              <option value="">Select patient</option>
+              {patients.map((p) => (
+                <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.email})</option>
+              ))}
+            </select>
           </Field>
           <Field label="Doctor">
-            <select value={form.doctor} onChange={(e) => setForm({ ...form, doctor: e.target.value })} className={inputClass}>
+            <select value={form.doctorId} onChange={(e) => setForm({ ...form, doctorId: e.target.value })} className={inputClass}>
+              <option value="">Select doctor</option>
               {doctors.map((d) => (
-                <option key={d}>{d}</option>
+                <option key={d.id} value={d.id}>{d.firstName} {d.lastName}</option>
               ))}
             </select>
           </Field>
@@ -165,12 +204,7 @@ export default function ReceptionBookingsPage() {
                     <td className="py-3">
                       <div className="flex gap-2">
                         {a.status === "Scheduled" && (
-                          <button type="button" onClick={() => updateStatus(a.id, "Confirmed")} className={outlineBtn}>
-                            Confirm
-                          </button>
-                        )}
-                        {(a.status === "Scheduled" || a.status === "Confirmed") && (
-                          <button type="button" onClick={() => updateStatus(a.id, "Cancelled")} className={outlineBtn}>
+                          <button type="button" onClick={() => updateStatus(a.id, "cancelled")} className={outlineBtn}>
                             Cancel
                           </button>
                         )}

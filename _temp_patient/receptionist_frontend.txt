@@ -1,0 +1,2653 @@
+
+===== FILE: src/app/dashboard/receptionist/payments/page.jsx =====
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Wallet, Receipt, RotateCcw } from "lucide-react";
+import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, StatCard, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
+import {
+  initialPayments,
+  services,
+  paymentMethods,
+  formatMoney,
+  nowTime,
+} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+
+const emptyForm = {
+  patient: "",
+  service: services[0].name,
+  amount: services[0].price,
+  method: paymentMethods[0],
+};
+
+export default function ReceptionPaymentsPage() {
+  const [payments, setPayments] = useState(initialPayments);
+  const [form, setForm] = useState(emptyForm);
+
+  const collected = payments.filter((p) => p.status === "Paid").reduce((sum, p) => sum + p.amount, 0);
+  const refundedCount = payments.filter((p) => p.status === "Refunded").length;
+
+  const handleServiceChange = (name) => {
+    const svc = services.find((s) => s.name === name);
+    setForm({ ...form, service: name, amount: svc ? svc.price : form.amount });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.patient.trim() || !(Number(form.amount) > 0)) {
+      toast.error("Enter a patient name and a valid amount");
+      return;
+    }
+    setPayments([
+      {
+        id: `PAY-${3026 + payments.length - initialPayments.length}`,
+        patient: form.patient.trim(),
+        service: form.service,
+        amount: Number(form.amount),
+        method: form.method,
+        status: "Paid",
+        time: nowTime(),
+      },
+      ...payments,
+    ]);
+    setForm(emptyForm);
+    toast.success("Payment processed");
+  };
+
+  const refund = (id) => {
+    setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, status: "Refunded" } : p)));
+    toast.success("Payment refunded");
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Payments" subtitle="Process payments and review today's transactions" />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard title="Collected Today" value={formatMoney(collected)} icon={Wallet} color="var(--brandAccent)" />
+        <StatCard title="Transactions" value={payments.length} icon={Receipt} color="var(--brandColor)" />
+        <StatCard title="Refunds" value={refundedCount} icon={RotateCcw} color="var(--brandRed)" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <form onSubmit={handleSubmit} className={`${card} space-y-3 p-5`}>
+          <h2 className="font-semibold text-[var(--textDark)]">Process Payment</h2>
+          <Field label="Patient name *">
+            <input
+              value={form.patient}
+              onChange={(e) => setForm({ ...form, patient: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Service">
+            <select value={form.service} onChange={(e) => handleServiceChange(e.target.value)} className={inputClass}>
+              {services.map((s) => (
+                <option key={s.name}>{s.name}</option>
+              ))}
+            </select>
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Amount">
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.amount}
+                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Method">
+              <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className={inputClass}>
+                {paymentMethods.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <button type="submit" className={`${primaryBtn} w-full`}>
+            Process payment
+          </button>
+        </form>
+
+        <section className={`${card} p-5 xl:col-span-2`}>
+          <h2 className="mb-4 font-semibold text-[var(--textDark)]">Payment History</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                  <th className="py-2 pr-3 font-medium">Ref</th>
+                  <th className="py-2 pr-3 font-medium">Patient</th>
+                  <th className="py-2 pr-3 font-medium">Service</th>
+                  <th className="py-2 pr-3 font-medium">Method</th>
+                  <th className="py-2 pr-3 font-medium">Amount</th>
+                  <th className="py-2 pr-3 font-medium">Time</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((p) => (
+                  <tr
+                    key={p.id}
+                    className="border-b border-[var(--borderLight)] transition-colors last:border-0 hover:bg-[var(--brandColorLight)]"
+                  >
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.id}</td>
+                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{p.patient}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.service}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.method}</td>
+                    <td className="py-3 pr-3 text-[var(--textDark)]">{formatMoney(p.amount)}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.time}</td>
+                    <td className="py-3 pr-3">
+                      <StatusBadge status={p.status} />
+                    </td>
+                    <td className="py-3">
+                      {p.status === "Paid" && (
+                        <button type="button" onClick={() => refund(p.id)} className={outlineBtn}>
+                          Refund
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+===== FILE: src/app/dashboard/receptionist/bookings/page.jsx =====
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
+import {
+  initialAppointments,
+  doctors,
+  services,
+  timeSlots,
+  getDayLabel,
+} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+
+const filters = ["All", "Scheduled", "Confirmed", "Checked In", "Cancelled"];
+const dayOptions = [0, 1, 2, 3, 4, 5, 6];
+
+const emptyForm = {
+  patient: "",
+  doctor: doctors[0],
+  service: services[0].name,
+  day: 0,
+  time: timeSlots[0],
+};
+
+export default function ReceptionBookingsPage() {
+  const [appointments, setAppointments] = useState(initialAppointments);
+  const [form, setForm] = useState(emptyForm);
+  const [filter, setFilter] = useState("All");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.patient.trim()) {
+      toast.error("Enter the patient name");
+      return;
+    }
+    const clash = appointments.some(
+      (a) =>
+        a.doctor === form.doctor &&
+        a.day === Number(form.day) &&
+        a.time === form.time &&
+        a.status !== "Cancelled",
+    );
+    if (clash) {
+      toast.error("That doctor already has a booking at this time");
+      return;
+    }
+    setAppointments([
+      { id: Date.now(), ...form, patient: form.patient.trim(), day: Number(form.day), status: "Scheduled" },
+      ...appointments,
+    ]);
+    setForm(emptyForm);
+    toast.success("Appointment booked");
+  };
+
+  const updateStatus = (id, status) =>
+    setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+
+  const visible = appointments.filter((a) => filter === "All" || a.status === filter);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Bookings" subtitle="Book, confirm and cancel appointments" />
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <form onSubmit={handleSubmit} className={`${card} space-y-3 p-5`}>
+          <h2 className="font-semibold text-[var(--textDark)]">New Appointment</h2>
+          <Field label="Patient name *">
+            <input
+              value={form.patient}
+              onChange={(e) => setForm({ ...form, patient: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Doctor">
+            <select value={form.doctor} onChange={(e) => setForm({ ...form, doctor: e.target.value })} className={inputClass}>
+              {doctors.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Service">
+            <select value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className={inputClass}>
+              {services.map((s) => (
+                <option key={s.name}>{s.name}</option>
+              ))}
+            </select>
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Day">
+              <select value={form.day} onChange={(e) => setForm({ ...form, day: e.target.value })} className={inputClass}>
+                {dayOptions.map((d) => (
+                  <option key={d} value={d}>
+                    {getDayLabel(d)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Time">
+              <select value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className={inputClass}>
+                {timeSlots.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <button type="submit" className={`${primaryBtn} w-full`}>
+            Book appointment
+          </button>
+        </form>
+
+        <section className={`${card} p-5 xl:col-span-2`}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold text-[var(--textDark)]">All Appointments</h2>
+            <div className="flex flex-wrap gap-2">
+              {filters.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    filter === f
+                      ? "border-[var(--brandColor)] bg-[var(--brandColor)] text-white"
+                      : "border-[var(--borderLight)] text-[var(--textMedium)] hover:bg-[var(--brandColorLight)]"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                  <th className="py-2 pr-3 font-medium">Patient</th>
+                  <th className="py-2 pr-3 font-medium">Doctor</th>
+                  <th className="py-2 pr-3 font-medium">Service</th>
+                  <th className="py-2 pr-3 font-medium">When</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-[var(--textLight)]">
+                      No appointments found.
+                    </td>
+                  </tr>
+                )}
+                {visible.map((a) => (
+                  <tr
+                    key={a.id}
+                    className="border-b border-[var(--borderLight)] transition-colors last:border-0 hover:bg-[var(--brandColorLight)]"
+                  >
+                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{a.patient}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{a.doctor}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{a.service}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">
+                      {getDayLabel(a.day)}, {a.time}
+                    </td>
+                    <td className="py-3 pr-3">
+                      <StatusBadge status={a.status} />
+                    </td>
+                    <td className="py-3">
+                      <div className="flex gap-2">
+                        {a.status === "Scheduled" && (
+                          <button type="button" onClick={() => updateStatus(a.id, "Confirmed")} className={outlineBtn}>
+                            Confirm
+                          </button>
+                        )}
+                        {(a.status === "Scheduled" || a.status === "Confirmed") && (
+                          <button type="button" onClick={() => updateStatus(a.id, "Cancelled")} className={outlineBtn}>
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+===== FILE: src/app/dashboard/receptionist/registration/page.jsx =====
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { card, inputClass, primaryBtn, PageHeader, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
+import { initialPatients } from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+
+const emptyForm = { name: "", phone: "", email: "", dob: "", gender: "", address: "", emergency: "" };
+
+export default function ReceptionRegistrationPage() {
+  const [patients, setPatients] = useState(initialPatients);
+  const [form, setForm] = useState(emptyForm);
+  const [query, setQuery] = useState("");
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.phone.trim()) {
+      toast.error("Name and phone number are required");
+      return;
+    }
+    const newPatient = {
+      id: `P-${1001 + patients.length}`,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      dob: form.dob,
+      registered: "Today",
+    };
+    setPatients([newPatient, ...patients]);
+    setForm(emptyForm);
+    toast.success(`${newPatient.name} registered (${newPatient.id})`);
+  };
+
+  const filtered = patients.filter((p) =>
+    `${p.name} ${p.phone} ${p.id}`.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Patient Registration" subtitle="Register new patients at the front desk" />
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <form onSubmit={handleSubmit} className={`${card} space-y-3 p-5`}>
+          <h2 className="font-semibold text-[var(--textDark)]">New Patient</h2>
+          <Field label="Full name *">
+            <input name="name" value={form.name} onChange={handleChange} className={inputClass} />
+          </Field>
+          <Field label="Phone *">
+            <input name="phone" value={form.phone} onChange={handleChange} className={inputClass} />
+          </Field>
+          <Field label="Email">
+            <input type="email" name="email" value={form.email} onChange={handleChange} className={inputClass} />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Date of birth">
+              <input type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
+            </Field>
+            <Field label="Gender">
+              <select name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
+                <option value="">Select</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+              </select>
+            </Field>
+          </div>
+          <Field label="Address">
+            <input name="address" value={form.address} onChange={handleChange} className={inputClass} />
+          </Field>
+          <Field label="Emergency contact">
+            <input name="emergency" value={form.emergency} onChange={handleChange} className={inputClass} />
+          </Field>
+          <button type="submit" className={`${primaryBtn} w-full`}>
+            Register patient
+          </button>
+        </form>
+
+        <section className={`${card} p-5 xl:col-span-2`}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold text-[var(--textDark)]">Recent Registrations</h2>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, phone or ID…"
+              className={`${inputClass} sm:w-64`}
+            />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                  <th className="py-2 pr-3 font-medium">ID</th>
+                  <th className="py-2 pr-3 font-medium">Patient</th>
+                  <th className="py-2 pr-3 font-medium">Phone</th>
+                  <th className="py-2 pr-3 font-medium">Email</th>
+                  <th className="py-2 font-medium">Registered</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-6 text-center text-[var(--textLight)]">
+                      No patients found.
+                    </td>
+                  </tr>
+                )}
+                {filtered.map((p) => (
+                  <tr
+                    key={p.id}
+                    className="border-b border-[var(--borderLight)] transition-colors last:border-0 hover:bg-[var(--brandColorLight)]"
+                  >
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.id}</td>
+                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{p.name}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.phone}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{p.email || "-"}</td>
+                    <td className="py-3 text-[var(--textLight)]">{p.registered}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+===== FILE: src/app/dashboard/receptionist/check-in/page.jsx =====
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
+import {
+  initialAppointments,
+  initialQueue,
+  doctors,
+  nowTime,
+} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+
+export default function ReceptionCheckInPage() {
+  const [appointments, setAppointments] = useState(initialAppointments);
+  const [queue, setQueue] = useState(initialQueue);
+  const [query, setQuery] = useState("");
+  const [walkIn, setWalkIn] = useState({ patient: "", doctor: doctors[0] });
+
+  const awaiting = appointments.filter(
+    (a) =>
+      a.day === 0 &&
+      (a.status === "Scheduled" || a.status === "Confirmed") &&
+      a.patient.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  const checkIn = (appt) => {
+    setAppointments((prev) => prev.map((a) => (a.id === appt.id ? { ...a, status: "Checked In" } : a)));
+    setQueue((prev) => [
+      ...prev,
+      { id: Date.now(), patient: appt.patient, doctor: appt.doctor, arrived: nowTime(), status: "Waiting" },
+    ]);
+    toast.success(`${appt.patient} checked in`);
+  };
+
+  const addWalkIn = (e) => {
+    e.preventDefault();
+    if (!walkIn.patient.trim()) {
+      toast.error("Enter the patient name");
+      return;
+    }
+    setQueue((prev) => [
+      ...prev,
+      { id: Date.now(), patient: walkIn.patient.trim(), doctor: walkIn.doctor, arrived: nowTime(), status: "Waiting" },
+    ]);
+    toast.success(`${walkIn.patient.trim()} added to the waiting room`);
+    setWalkIn({ patient: "", doctor: doctors[0] });
+  };
+
+  const sendToDoctor = (id) =>
+    setQueue((prev) => prev.map((q) => (q.id === id ? { ...q, status: "With Doctor" } : q)));
+
+  const finish = (id) => setQueue((prev) => prev.filter((q) => q.id !== id));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Check-In" subtitle="Check in patients and manage the waiting room" />
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <section className={`${card} p-5`}>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-semibold text-[var(--textDark)]">Today&apos;s Appointments</h2>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search patient…"
+                className={`${inputClass} sm:w-64`}
+              />
+            </div>
+            <div className="space-y-3">
+              {awaiting.length === 0 && (
+                <p className="py-6 text-center text-sm text-[var(--textLight)]">
+                  No patients waiting to be checked in.
+                </p>
+              )}
+              {awaiting.map((a) => (
+                <div
+                  key={a.id}
+                  className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--borderLight)] p-3 transition-colors hover:bg-[var(--brandColorLight)] sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="font-medium text-[var(--textDark)]">{a.patient}</p>
+                    <p className="text-sm text-[var(--textLight)]">
+                      {a.time} · {a.doctor} · {a.service}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <StatusBadge status={a.status} />
+                    <button type="button" onClick={() => checkIn(a)} className={primaryBtn}>
+                      Check in
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <form onSubmit={addWalkIn} className={`${card} p-5`}>
+            <h2 className="mb-4 font-semibold text-[var(--textDark)]">Walk-in Patient</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Field label="Patient name">
+                <input
+                  value={walkIn.patient}
+                  onChange={(e) => setWalkIn({ ...walkIn, patient: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Doctor">
+                <select
+                  value={walkIn.doctor}
+                  onChange={(e) => setWalkIn({ ...walkIn, doctor: e.target.value })}
+                  className={inputClass}
+                >
+                  {doctors.map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+                </select>
+              </Field>
+              <div className="flex items-end">
+                <button type="submit" className={`${primaryBtn} w-full`}>
+                  Add to waiting room
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <section className={`${card} p-5`}>
+          <h2 className="mb-4 font-semibold text-[var(--textDark)]">Waiting Room Queue</h2>
+          <div className="space-y-3">
+            {queue.length === 0 && (
+              <p className="py-6 text-center text-sm text-[var(--textLight)]">The waiting room is empty.</p>
+            )}
+            {queue.map((q) => (
+              <div key={q.id} className="rounded-lg border border-[var(--borderLight)] p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium text-[var(--textDark)]">{q.patient}</p>
+                    <p className="text-sm text-[var(--textLight)]">
+                      {q.doctor} · arrived {q.arrived}
+                    </p>
+                  </div>
+                  <StatusBadge status={q.status} />
+                </div>
+                <div className="mt-3 flex gap-2">
+                  {q.status === "Waiting" && (
+                    <button type="button" onClick={() => sendToDoctor(q.id)} className={outlineBtn}>
+                      Send to doctor
+                    </button>
+                  )}
+                  {q.status === "With Doctor" && (
+                    <button type="button" onClick={() => finish(q.id)} className={outlineBtn}>
+                      Mark done
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+===== FILE: src/app/dashboard/receptionist/billing/page.jsx =====
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Receipt, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { card, inputClass, primaryBtn, outlineBtn, StatusBadge, PageHeader, StatCard, Field } from "@/components/modules/dashboard/receptionist/ReceptionUI";
+import {
+  initialInvoices,
+  services,
+  formatMoney,
+} from "@/components/modules/dashboard/receptionist/receptionistDemoData";
+
+const filters = ["All", "Unpaid", "Overdue", "Paid"];
+
+export default function ReceptionBillingPage() {
+  const [invoices, setInvoices] = useState(initialInvoices);
+  const [filter, setFilter] = useState("All");
+  const [form, setForm] = useState({ patient: "", service: services[0].name, amount: services[0].price });
+
+  const outstanding = invoices
+    .filter((i) => i.status !== "Paid")
+    .reduce((sum, i) => sum + i.amount, 0);
+  const overdueCount = invoices.filter((i) => i.status === "Overdue").length;
+  const paidCount = invoices.filter((i) => i.status === "Paid").length;
+
+  const handleServiceChange = (name) => {
+    const svc = services.find((s) => s.name === name);
+    setForm({ ...form, service: name, amount: svc ? svc.price : form.amount });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.patient.trim() || !(Number(form.amount) > 0)) {
+      toast.error("Enter a patient name and a valid amount");
+      return;
+    }
+    const number = 1043 + invoices.length - initialInvoices.length;
+    setInvoices([
+      {
+        id: `INV-${number}`,
+        patient: form.patient.trim(),
+        service: form.service,
+        amount: Number(form.amount),
+        issued: "Today",
+        status: "Unpaid",
+      },
+      ...invoices,
+    ]);
+    setForm({ patient: "", service: services[0].name, amount: services[0].price });
+    toast.success("Invoice created");
+  };
+
+  const markPaid = (id) => {
+    setInvoices((prev) => prev.map((i) => (i.id === id ? { ...i, status: "Paid" } : i)));
+    toast.success("Invoice marked as paid");
+  };
+
+  const visible = invoices.filter((i) => filter === "All" || i.status === filter);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Billing" subtitle="Create invoices and track outstanding balances" />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard title="Outstanding" value={formatMoney(outstanding)} icon={Receipt} color="#f59e0b" />
+        <StatCard title="Overdue Invoices" value={overdueCount} icon={AlertTriangle} color="var(--brandRed)" />
+        <StatCard title="Paid Invoices" value={paidCount} icon={CheckCircle2} color="var(--brandAccent)" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <form onSubmit={handleSubmit} className={`${card} space-y-3 p-5`}>
+          <h2 className="font-semibold text-[var(--textDark)]">New Invoice</h2>
+          <Field label="Patient name *">
+            <input
+              value={form.patient}
+              onChange={(e) => setForm({ ...form, patient: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Service">
+            <select value={form.service} onChange={(e) => handleServiceChange(e.target.value)} className={inputClass}>
+              {services.map((s) => (
+                <option key={s.name}>{s.name}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Amount">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+          <button type="submit" className={`${primaryBtn} w-full`}>
+            Create invoice
+          </button>
+        </form>
+
+        <section className={`${card} p-5 xl:col-span-2`}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold text-[var(--textDark)]">Invoices</h2>
+            <div className="flex flex-wrap gap-2">
+              {filters.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    filter === f
+                      ? "border-[var(--brandColor)] bg-[var(--brandColor)] text-white"
+                      : "border-[var(--borderLight)] text-[var(--textMedium)] hover:bg-[var(--brandColorLight)]"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                  <th className="py-2 pr-3 font-medium">Invoice</th>
+                  <th className="py-2 pr-3 font-medium">Patient</th>
+                  <th className="py-2 pr-3 font-medium">Service</th>
+                  <th className="py-2 pr-3 font-medium">Amount</th>
+                  <th className="py-2 pr-3 font-medium">Issued</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-6 text-center text-[var(--textLight)]">
+                      No invoices found.
+                    </td>
+                  </tr>
+                )}
+                {visible.map((i) => (
+                  <tr
+                    key={i.id}
+                    className={`border-b border-[var(--borderLight)] transition-colors last:border-0 hover:bg-[var(--brandColorLight)] ${
+                      i.status === "Overdue" ? "bg-red-50" : ""
+                    }`}
+                  >
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{i.id}</td>
+                    <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{i.patient}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{i.service}</td>
+                    <td className="py-3 pr-3 text-[var(--textDark)]">{formatMoney(i.amount)}</td>
+                    <td className="py-3 pr-3 text-[var(--textLight)]">{i.issued}</td>
+                    <td className="py-3 pr-3">
+                      <StatusBadge status={i.status} />
+                    </td>
+                    <td className="py-3">
+                      {i.status !== "Paid" && (
+                        <button type="button" onClick={() => markPaid(i.id)} className={outlineBtn}>
+                          Mark paid
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+===== FILE: src/components/modules/dashboard/receptionist/receptionistDemoData.js =====
+export const CURRENCY = "£";
+
+export const doctors = ["Dr. Michael Carter", "Dr. Anna Smith", "Dr. Priya Nair"];
+
+export const services = [
+  { name: "General Consultation", price: 60 },
+  { name: "Blood Test", price: 45 },
+  { name: "Physiotherapy Session", price: 75 },
+  { name: "Vaccination", price: 35 },
+  { name: "X-Ray", price: 90 },
+];
+
+export const timeSlots = [
+  "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+  "12:00 PM", "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM", "04:00 PM",
+];
+
+export const paymentMethods = ["Card", "Cash", "Insurance", "Bank Transfer"];
+
+export function formatMoney(amount) {
+  return `${CURRENCY}${Number(amount).toFixed(2)}`;
+}
+
+export function getDayLabel(offset) {
+  if (offset === 0) return "Today";
+  if (offset === 1) return "Tomorrow";
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+export function nowTime() {
+  return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+}
+
+// day = number of days from today (0 = today)
+export const initialAppointments = [
+  { id: 1, patient: "Sarah Johnson", doctor: doctors[0], service: "General Consultation", day: 0, time: "09:30 AM", status: "Scheduled" },
+  { id: 2, patient: "David Lee", doctor: doctors[1], service: "Blood Test", day: 0, time: "10:00 AM", status: "Confirmed" },
+  { id: 3, patient: "Maria Gomez", doctor: doctors[0], service: "General Consultation", day: 0, time: "10:30 AM", status: "Scheduled" },
+  { id: 4, patient: "James Wilson", doctor: doctors[2], service: "Physiotherapy Session", day: 0, time: "11:00 AM", status: "Confirmed" },
+  { id: 5, patient: "Emily Brown", doctor: doctors[1], service: "Vaccination", day: 1, time: "09:00 AM", status: "Scheduled" },
+  { id: 6, patient: "Ahmed Hassan", doctor: doctors[2], service: "X-Ray", day: 1, time: "11:30 AM", status: "Confirmed" },
+  { id: 7, patient: "Linda Park", doctor: doctors[0], service: "General Consultation", day: 2, time: "02:00 PM", status: "Scheduled" },
+  { id: 8, patient: "Omar Farouk", doctor: doctors[1], service: "Blood Test", day: 3, time: "10:00 AM", status: "Scheduled" },
+  { id: 9, patient: "Grace Miller", doctor: doctors[2], service: "Physiotherapy Session", day: 4, time: "03:00 PM", status: "Confirmed" },
+];
+
+export const initialQueue = [
+  { id: 101, patient: "Fatima Noor", doctor: doctors[1], arrived: "08:40 AM", status: "With Doctor" },
+  { id: 102, patient: "Noah Williams", doctor: doctors[0], arrived: "08:55 AM", status: "Waiting" },
+  { id: 103, patient: "Chloe Adams", doctor: doctors[2], arrived: "09:10 AM", status: "Waiting" },
+];
+
+export const initialPayments = [
+  { id: "PAY-3025", patient: "Chloe Adams", service: "Physiotherapy Session", amount: 75, method: "Card", status: "Paid", time: "09:15 AM" },
+  { id: "PAY-3024", patient: "Noah Williams", service: "General Consultation", amount: 60, method: "Cash", status: "Paid", time: "09:00 AM" },
+  { id: "PAY-3023", patient: "Fatima Noor", service: "General Consultation", amount: 60, method: "Card", status: "Paid", time: "08:50 AM" },
+  { id: "PAY-3022", patient: "Ahmed Hassan", service: "X-Ray", amount: 90, method: "Insurance", status: "Pending", time: "08:30 AM" },
+  { id: "PAY-3021", patient: "Linda Park", service: "Vaccination", amount: 35, method: "Card", status: "Refunded", time: "08:10 AM" },
+];
+
+export const initialInvoices = [
+  { id: "INV-1042", patient: "David Lee", service: "Blood Test", amount: 45, issued: "Today", status: "Unpaid" },
+  { id: "INV-1041", patient: "Noah Williams", service: "General Consultation", amount: 60, issued: "Today", status: "Unpaid" },
+  { id: "INV-1040", patient: "Chloe Adams", service: "Physiotherapy Session", amount: 75, issued: "Yesterday", status: "Paid" },
+  { id: "INV-1038", patient: "Linda Park", service: "Vaccination", amount: 35, issued: "3 days ago", status: "Overdue" },
+  { id: "INV-1035", patient: "Ahmed Hassan", service: "X-Ray", amount: 90, issued: "5 days ago", status: "Overdue" },
+];
+
+export const initialPatients = [
+  { id: "P-1004", name: "Chloe Adams", phone: "+44 7700 900114", email: "chloe@example.com", dob: "1992-04-12", registered: "Today" },
+  { id: "P-1003", name: "Noah Williams", phone: "+44 7700 900113", email: "noah@example.com", dob: "1985-09-30", registered: "Today" },
+  { id: "P-1002", name: "Fatima Noor", phone: "+44 7700 900112", email: "fatima@example.com", dob: "1978-01-22", registered: "Yesterday" },
+  { id: "P-1001", name: "Omar Farouk", phone: "+44 7700 900111", email: "omar@example.com", dob: "2001-06-05", registered: "Yesterday" },
+];
+===== FILE: src/components/modules/dashboard/receptionist/ReceptionUI.jsx =====
+export const card =
+  "rounded-xl border border-[var(--borderSoft)] bg-white shadow-[var(--shadowSoft)]";
+
+export const inputClass =
+  "w-full rounded-lg border border-[var(--borderLight)] bg-[var(--bgLight)] px-3 py-2 text-sm text-[var(--textDark)] outline-none focus:border-[var(--brandColor)]";
+
+export const primaryBtn =
+  "rounded-lg bg-[var(--brandAccent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--btnAccentHover)]";
+
+export const outlineBtn =
+  "rounded-lg border border-[var(--borderLight)] px-3 py-1.5 text-xs font-medium text-[var(--textMedium)] transition-colors hover:border-[var(--brandColor)] hover:text-[var(--brandColor)]";
+
+const tones = {
+  green: "bg-green-100 text-green-800 border-green-200",
+  yellow: "bg-yellow-100 text-yellow-800 border-yellow-200",
+  red: "bg-red-100 text-red-800 border-red-200",
+  blue: "bg-blue-100 text-blue-800 border-blue-200",
+  gray: "bg-gray-100 text-gray-700 border-gray-200",
+};
+
+const statusTone = {
+  Scheduled: "blue",
+  Confirmed: "blue",
+  "Checked In": "green",
+  Completed: "gray",
+  Cancelled: "red",
+  Waiting: "yellow",
+  "With Doctor": "blue",
+  Paid: "green",
+  Unpaid: "yellow",
+  Pending: "yellow",
+  Overdue: "red",
+  Refunded: "gray",
+};
+
+export function StatusBadge({ status }) {
+  return (
+    <span
+      className={`whitespace-nowrap rounded-full border px-2 py-1 text-xs font-medium ${tones[statusTone[status] || "gray"]}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+export function PageHeader({ title, subtitle, children }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold text-[var(--textDark)]">{title}</h1>
+        <p className="text-sm text-[var(--textLight)]">{subtitle}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function StatCard({ title, value, icon: Icon, color }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-[var(--borderSoft)] bg-white p-4 shadow-[var(--shadowSoft)]">
+      <div
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white"
+        style={{ background: color }}
+      >
+        <Icon size={20} />
+      </div>
+      <div>
+        <p className="text-xs text-[var(--textLight)]">{title}</p>
+        <p className="text-2xl font-extrabold text-[var(--textDark)]">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+export function Field({ label, children }) {
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-medium text-[var(--textLight)]">{label}</label>
+      {children}
+    </div>
+  );
+}
+===== FILE: src/components/modules/dashboard/receptionist/ReceptionistDashboard.jsx =====
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import toast from "react-hot-toast";
+import {
+  UserPlus,
+  CalendarPlus,
+  CreditCard,
+  Upload,
+  ClipboardCheck,
+  CalendarCheck,
+  Receipt,
+  PhoneCall,
+  X,
+} from "lucide-react";
+import {
+  card,
+  inputClass,
+  primaryBtn,
+  outlineBtn,
+  StatusBadge,
+  PageHeader,
+  StatCard,
+  Field,
+} from "./ReceptionUI";
+import {
+  initialAppointments,
+  initialQueue,
+  initialPayments,
+  formatMoney,
+} from "./receptionistDemoData";
+
+const stats = [
+  { title: "New Registrations", value: 12, color: "var(--brandColor)", icon: UserPlus },
+  { title: "Appointments", value: 68, color: "var(--brandAccent)", icon: CalendarCheck },
+  { title: "Check-Ins", value: 28, color: "var(--brandColorDark)", icon: ClipboardCheck },
+  { title: "Billing", value: 11, color: "#f59e0b", icon: Receipt },
+  { title: "Pending Calls", value: 8, color: "var(--brandRed)", icon: PhoneCall },
+];
+
+const quickActionClass =
+  "flex flex-col items-center gap-2 rounded-xl border border-[var(--borderLight)] px-3 py-4 text-center text-sm font-medium transition-colors hover:bg-[var(--brandColorLight)] hover:text-[var(--brandColor)]";
+
+export default function ReceptionistDashboard() {
+  const [selectedDay, setSelectedDay] = useState(0);
+  const [queue, setQueue] = useState(initialQueue);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadForm, setUploadForm] = useState({ patient: "", type: "ID Document", files: [] });
+
+  const days = useMemo(() => {
+    const base = new Date();
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      return {
+        offset: i,
+        weekday: d.toLocaleDateString("en-GB", { weekday: "short" }),
+        date: d.getDate(),
+      };
+    });
+  }, []);
+
+  const dayAppointments = initialAppointments.filter((a) => a.day === selectedDay);
+
+  const sendToDoctor = (id) =>
+    setQueue((prev) => prev.map((q) => (q.id === id ? { ...q, status: "With Doctor" } : q)));
+
+  const handleUpload = () => {
+    if (!uploadForm.patient.trim() || uploadForm.files.length === 0) {
+      toast.error("Enter a patient name and choose at least one file");
+      return;
+    }
+    toast.success(`${uploadForm.files.length} document(s) uploaded for ${uploadForm.patient}`);
+    setUploadForm({ patient: "", type: "ID Document", files: [] });
+    setUploadOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Reception Dashboard"
+        subtitle="Front desk overview: registrations, bookings, check-ins and payments"
+      >
+        <Link href="/dashboard/receptionist/registration" className={primaryBtn}>
+          + Register patient
+        </Link>
+      </PageHeader>
+
+      {/* Today's Reception Activity */}
+      <section>
+        <h2 className="mb-3 font-semibold text-[var(--textDark)]">Today&apos;s Reception Activity</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {stats.map((s) => (
+            <StatCard key={s.title} {...s} />
+          ))}
+        </div>
+      </section>
+
+      {/* Quick Actions */}
+      <section className={`${card} p-5`}>
+        <h2 className="mb-4 font-semibold text-[var(--textDark)]">Quick Actions</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <Link href="/dashboard/receptionist/registration" className={quickActionClass}>
+            <UserPlus size={20} />
+            <span>Register Patient</span>
+          </Link>
+          <Link href="/dashboard/receptionist/bookings" className={quickActionClass}>
+            <CalendarPlus size={20} />
+            <span>Book Appointment</span>
+          </Link>
+          <Link href="/dashboard/receptionist/payments" className={quickActionClass}>
+            <CreditCard size={20} />
+            <span>Process Payment</span>
+          </Link>
+          <button type="button" onClick={() => setUploadOpen(true)} className={quickActionClass}>
+            <Upload size={20} />
+            <span>Upload Documents</span>
+          </button>
+          <Link href="/dashboard/receptionist/check-in" className={quickActionClass}>
+            <ClipboardCheck size={20} />
+            <span>Check-In Patient</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Calendar (left) + Waiting Room (right) */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <section className={`${card} p-5 xl:col-span-2`}>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-semibold text-[var(--textDark)]">Appointment Calendar</h2>
+            <Link
+              href="/dashboard/receptionist/bookings"
+              className="text-sm font-medium text-[var(--brandColor)] hover:underline"
+            >
+              Manage bookings
+            </Link>
+          </div>
+
+          <div className="mb-4 grid grid-cols-7 gap-2">
+            {days.map((d) => {
+              const count = initialAppointments.filter((a) => a.day === d.offset).length;
+              const active = selectedDay === d.offset;
+              return (
+                <button
+                  key={d.offset}
+                  type="button"
+                  onClick={() => setSelectedDay(d.offset)}
+                  className={`flex flex-col items-center rounded-xl border px-1 py-2 text-xs transition-colors ${
+                    active
+                      ? "border-[var(--brandColor)] bg-[var(--brandColor)] text-white"
+                      : "border-[var(--borderLight)] text-[var(--textMedium)] hover:bg-[var(--brandColorLight)]"
+                  }`}
+                >
+                  <span>{d.weekday}</span>
+                  <span className="text-base font-bold">{d.date}</span>
+                  <span className={active ? "text-white/90" : "text-[var(--textLight)]"}>
+                    {count} appt
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-3">
+            {dayAppointments.length === 0 && (
+              <p className="py-6 text-center text-sm text-[var(--textLight)]">
+                No appointments on this day.
+              </p>
+            )}
+            {dayAppointments.map((a) => (
+              <div
+                key={a.id}
+                className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--borderLight)] p-3 transition-colors hover:bg-[var(--brandColorLight)] sm:flex-row sm:items-center"
+              >
+                <div>
+                  <p className="font-medium text-[var(--textDark)]">{a.patient}</p>
+                  <p className="text-sm text-[var(--textLight)]">
+                    {a.time} · {a.doctor} · {a.service}
+                  </p>
+                </div>
+                <span className="self-start sm:self-auto">
+                  <StatusBadge status={a.status} />
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={`${card} p-5`}>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-semibold text-[var(--textDark)]">Waiting Room Queue</h2>
+            <Link
+              href="/dashboard/receptionist/check-in"
+              className="text-sm font-medium text-[var(--brandColor)] hover:underline"
+            >
+              Check-in
+            </Link>
+          </div>
+          <div className="space-y-3">
+            {queue.length === 0 && (
+              <p className="py-6 text-center text-sm text-[var(--textLight)]">The waiting room is empty.</p>
+            )}
+            {queue.map((q) => (
+              <div key={q.id} className="rounded-lg border border-[var(--borderLight)] p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium text-[var(--textDark)]">{q.patient}</p>
+                    <p className="text-sm text-[var(--textLight)]">
+                      {q.doctor} · arrived {q.arrived}
+                    </p>
+                  </div>
+                  <StatusBadge status={q.status} />
+                </div>
+                {q.status === "Waiting" && (
+                  <button type="button" onClick={() => sendToDoctor(q.id)} className={`${outlineBtn} mt-3`}>
+                    Send to doctor
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Recent Payments */}
+      <section className={`${card} p-5`}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-semibold text-[var(--textDark)]">Recent Payments</h2>
+          <Link
+            href="/dashboard/receptionist/payments"
+            className="text-sm font-medium text-[var(--brandColor)] hover:underline"
+          >
+            View all
+          </Link>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-[var(--borderLight)] text-[var(--textLight)]">
+                <th className="py-2 pr-3 font-medium">Patient</th>
+                <th className="py-2 pr-3 font-medium">Service</th>
+                <th className="py-2 pr-3 font-medium">Method</th>
+                <th className="py-2 pr-3 font-medium">Amount</th>
+                <th className="py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {initialPayments.map((p) => (
+                <tr
+                  key={p.id}
+                  className="border-b border-[var(--borderLight)] transition-colors last:border-0 hover:bg-[var(--brandColorLight)]"
+                >
+                  <td className="py-3 pr-3 font-medium text-[var(--textDark)]">{p.patient}</td>
+                  <td className="py-3 pr-3 text-[var(--textLight)]">{p.service}</td>
+                  <td className="py-3 pr-3 text-[var(--textLight)]">{p.method}</td>
+                  <td className="py-3 pr-3 text-[var(--textDark)]">{formatMoney(p.amount)}</td>
+                  <td className="py-3">
+                    <StatusBadge status={p.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Upload Documents modal (demo: files are not sent anywhere) */}
+      {uploadOpen && (
+        <div className="animate-fadeIn fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+          <div className={`${card} animate-slideUp w-full max-w-md p-5`}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-semibold text-[var(--textDark)]">Upload Documents</h2>
+              <button type="button" onClick={() => setUploadOpen(false)} aria-label="Close">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="space-y-3">
+              <Field label="Patient name">
+                <input
+                  className={inputClass}
+                  value={uploadForm.patient}
+                  onChange={(e) => setUploadForm({ ...uploadForm, patient: e.target.value })}
+                  placeholder="e.g. Sarah Johnson"
+                />
+              </Field>
+              <Field label="Document type">
+                <select
+                  className={inputClass}
+                  value={uploadForm.type}
+                  onChange={(e) => setUploadForm({ ...uploadForm, type: e.target.value })}
+                >
+                  <option>ID Document</option>
+                  <option>Insurance Card</option>
+                  <option>Referral Letter</option>
+                  <option>Consent Form</option>
+                </select>
+              </Field>
+              <Field label="Files">
+                <input
+                  type="file"
+                  multiple
+                  className={inputClass}
+                  onChange={(e) => setUploadForm({ ...uploadForm, files: Array.from(e.target.files || []) })}
+                />
+              </Field>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setUploadOpen(false)} className={outlineBtn}>
+                Cancel
+              </button>
+              <button type="button" onClick={handleUpload} className={primaryBtn}>
+                Upload
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+===== FILE: src/lib/demoAuth.js =====
+export const DEMO_MODE = false;
+
+const STORAGE_KEY = "wcc_demo_user";
+
+export const DEMO_USERS = {
+  patient: {
+    id: "demo-patient",
+    name: "Sarah Johnson",
+    email: "patient@whitecross.demo",
+    role: "patient",
+  },
+  doctor: {
+    id: "demo-doctor",
+    name: "Dr. Michael Carter",
+    email: "doctor@whitecross.demo",
+    role: "doctor",
+  },
+  nurse: {
+    id: "demo-nurse",
+    name: "Nurse Emily Davis",
+    email: "nurse@whitecross.demo",
+    role: "nurse",
+  },
+  receptionist: {
+    id: "demo-receptionist",
+    name: "Olivia Brown",
+    email: "reception@whitecross.demo",
+    role: "receptionist",
+  },
+  admin: {
+    id: "demo-admin",
+    name: "Admin User",
+    email: "admin@whitecross.demo",
+    role: "admin",
+  },
+};
+
+export const DEMO_ROLES = [
+  { role: "patient", label: "Patient" },
+  { role: "doctor", label: "Doctor" },
+  { role: "nurse", label: "Nurse" },
+  { role: "receptionist", label: "Receptionist" },
+  { role: "admin", label: "Admin" },
+];
+
+export function getStoredDemoUser() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDemoUser(user) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+  } catch {}
+}
+
+export function clearDemoUser() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {}
+}
+
+const ROLE_SEGMENTS = ["admin", "doctor", "nurse", "patient", "receptionist"];
+
+// A user may only open /dashboard/<their-role>/... (admin may also open the shared chat page)
+export function isPathAllowed(role, pathname) {
+  const match = pathname.match(/^\/dashboard\/([^/]+)/);
+  if (!match) return true;
+
+  const segment = match[1];
+  if (!ROLE_SEGMENTS.includes(segment)) return true;
+
+  const userSegment = role === "super_admin" ? "admin" : role;
+  if (segment === userSegment) return true;
+
+  if (
+    userSegment === "admin" &&
+    pathname.startsWith("/dashboard/doctor/chat")
+  ) {
+    return true;
+  }
+  return false;
+}
+
+===== FILE: src/lib/appointmentDemo.js =====
+import dayjs from "dayjs";
+import {
+  demoSubcategoriesByCategory,
+  demoDoctorsBySub,
+  demoDoctorsById,
+} from "@/lib/doctorsDemo";
+
+// Demo categories (id = slug, same slugs as the /doctors pages)
+export const demoAppointmentCategories = [
+  {
+    _id: "cardiology",
+    name: "Cardiology",
+    description:
+      "Heart and vascular health specialists focused on prevention, diagnosis, and treatment.",
+    image: "/images/cardiology.jpg",
+  },
+  {
+    _id: "neurology",
+    name: "Neurology",
+    description: "Experts in brain, spinal, and nervous system conditions.",
+    image: "/images/neurology.jpg",
+  },
+  {
+    _id: "pediatrics",
+    name: "Pediatrics",
+    description: "Compassionate care for children, infants, and adolescents.",
+    image: "/images/pediatrics.jpg",
+  },
+  {
+    _id: "orthopedics",
+    name: "Orthopedics",
+    description: "Specialists in bones, joints, and muscular health.",
+    image: "/images/ophthalmology.jpg",
+  },
+  {
+    _id: "endocrinology",
+    name: "Endocrinology",
+    description:
+      "Hormone and metabolism experts managing diabetes and thyroid disorders.",
+    image: "/images/hepatology.jpg",
+  },
+];
+
+// Demo doctors per category (same shape the appointment form reads: d.user._id / d.user.name ...)
+export const demoDoctorsByCategory = {};
+
+Object.keys(demoSubcategoriesByCategory).forEach((slug) => {
+  demoDoctorsByCategory[slug] = [];
+  demoSubcategoriesByCategory[slug].forEach((sub) => {
+    (demoDoctorsBySub[sub._id] || []).forEach((doc) => {
+      const full = demoDoctorsById[doc.user._id];
+      demoDoctorsByCategory[slug].push({
+        ...doc,
+        education: full?.doctorInfo?.education,
+        address: full?.doctorInfo?.address,
+      });
+    });
+  });
+});
+
+// 10 slots per day
+const SLOT_HOURS = [9, 10, 11, 12, 14, 15, 16, 17, 18, 19];
+
+// Small deterministic hash so "Fully Booked" / seats never change between renders
+const hashString = (str) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return h;
+};
+
+// Generates `totalDays` days starting from today (31 = today + 30 days)
+export function generateDemoDays(doctorId, totalDays = 31) {
+  const now = dayjs();
+  const today = now.startOf("day");
+
+  return Array.from({ length: totalDays }, (_, d) => {
+    const date = today.add(d, "day");
+    const dateKey = date.format("YYYY-MM-DD");
+
+    const slots = SLOT_HOURS.map((hour, i) => {
+      const start = date.hour(hour).minute(0);
+      const end = start.add(1, "hour");
+      const h = hashString(`${doctorId}-${dateKey}-${i}`);
+      const booked = h % 6 === 0;
+      const isPast = start.isBefore(now);
+
+      return {
+        id: `${dateKey}-${i}`,
+        from: start.format("hh:mm A"),
+        to: end.format("hh:mm A"),
+        shift: hour < 14 ? "morning" : "evening",
+        seats: booked || isPast ? 0 : (h % 4) + 1,
+        status: isPast ? "closed" : booked ? "full" : "open",
+      };
+    });
+
+    return {
+      date: dateKey,
+      weekday: date.format("ddd"),
+      dayNumber: date.format("D"),
+      month: date.format("MMM"),
+      full: date.format("dddd, D MMM YYYY"),
+      slots,
+    };
+  });
+}
+
+===== FILE: src/hooks/useUser.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+import { DEMO_MODE, getStoredDemoUser } from "@/lib/demoAuth";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+const fetchProfile = async () => {
+  const res = await axios.get(`${BASE}/api/users/profile`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+// Demo mode: build a profile from the logged-in demo user, no API call
+const fetchDemoProfile = async () => {
+  const user = getStoredDemoUser();
+  const phone = "+44 20 7946 0000";
+  const address = "White Cross Clinic, London";
+  return {
+    _id: user?.id || "demo-user",
+    name: user?.name || "Demo User",
+    email: user?.email || "demo@whitecross.demo",
+    role: user?.role || "doctor",
+    avatar: "",
+    verified: true,
+    phone,
+    address,
+    doctorInfo: {
+      phone,
+      address,
+      designation: "Senior General Practitioner",
+      yearsOfExperience: "12+ years",
+      education: "MBBS, MRCGP",
+      expertices: "General Practice, Hypertension, Diabetes Care",
+      intro:
+        "Experienced GP focused on preventive care and long-term condition management, with a patient-first approach.",
+      department: "",
+      subDepartment: "",
+    },
+  };
+};
+
+const fetchDoctorsBySubDept = async (id) => {
+  const res = await axios.get(`${BASE}/api/users/doctors/${id}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchDoctorsByDept = async (id) => {
+  const res = await axios.get(`${BASE}/api/users/doctors-by-department/${id}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchSingleUserById = async (id) => {
+  const res = await axios.get(`${BASE}/api/users/single-profile/${id}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchDoctorAndArticles = async (ai, query) => {
+  const res = await axios.get(`${BASE}/api/search/ai?query=${query}&ai=${ai}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+// Demo mode: apply an update (as sent by PersonalInfo / ProfessionalInfo) to the cached profile
+const mergeDemoProfile = (old, payload) => {
+  const next = { ...old, doctorInfo: { ...old?.doctorInfo } };
+  Object.entries(payload || {}).forEach(([key, value]) => {
+    if (key === "name" || key === "avatar") {
+      next[key] = value;
+    } else if (key === "phone" || key === "address") {
+      next[key] = value; // read by ProfileHeader
+      next.doctorInfo[key] = value; // read by PersonalInfo
+    } else {
+      next.doctorInfo[key] = value; // professional fields
+    }
+  });
+  return next;
+};
+
+export const useProfile = () => {
+  const queryClient = useQueryClient();
+
+  // Demo mode: one cached profile per demo user
+  const profileKey = DEMO_MODE
+    ? ["profile", "demo", getStoredDemoUser()?.id]
+    : ["profile"];
+
+  const profileQuery = useQuery({
+    queryKey: profileKey,
+    queryFn: DEMO_MODE ? fetchDemoProfile : fetchProfile,
+    // Demo mode keeps local edits: never refetch over them
+    staleTime: DEMO_MODE ? Infinity : 0,
+  });
+
+  const updateProfile = useMutation({
+    mutationFn: async (payload) => {
+      if (DEMO_MODE) {
+        queryClient.setQueryData(profileKey, (old) =>
+          mergeDemoProfile(old, payload),
+        );
+        return { data: { success: true } };
+      }
+      return axios.patch(`${BASE}/api/users/update-profile`, payload, {
+        withCredentials: true,
+      });
+    },
+    onSuccess: () => {
+      if (!DEMO_MODE) {
+        queryClient.invalidateQueries({ queryKey: ["profile"] });
+      }
+    },
+  });
+
+  return {
+    profile: profileQuery.data,
+    loading: profileQuery.isLoading,
+    updateProfile,
+  };
+};
+export const useDoctorsBySubDept = (id) => {
+  return useQuery({
+    queryKey: ["profile", "subcategory", id],
+    queryFn: () => fetchDoctorsBySubDept(id),
+    enabled: !!id,
+  });
+};
+
+export const useDoctorsByDept = (id) => {
+  return useQuery({
+    queryKey: ["profile", "subcategory", id],
+    queryFn: () => fetchDoctorsByDept(id),
+    enabled: !!id,
+  });
+};
+
+export const useSingleUserById = (id) => {
+  return useQuery({
+    queryKey: ["profile", "subcategory", id],
+    queryFn: () => fetchSingleUserById(id),
+    enabled: !!id,
+  });
+};
+
+export const useAiSearchDoctorAndArticles = (ai = false, query) => {
+  return useQuery({
+    queryKey: [ai, query],
+    queryFn: () => fetchDoctorAndArticles(ai, query),
+    staleTime: 0,
+    cacheTime: 0,
+    refetchOnWindowFocus: true,
+  });
+};
+
+===== FILE: src/hooks/useTest.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+// ===== FETCH FUNCTIONS =====
+
+const fetchTests = async () => {
+  const res = await axios.get(`${BASE}/api/tests`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchSingleTestBySlug = async (slug) => {
+  const res = await axios.get(`${BASE}/api/tests/single/${slug}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+// ===== MAIN HOOK =====
+
+export const useTest = () => {
+  const queryClient = useQueryClient();
+
+  const { data: tests = [], isLoading: testsLoading } = useQuery({
+    queryKey: ["tests"],
+    queryFn: fetchTests,
+  });
+
+  const createTest = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/tests`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tests"] }),
+  });
+
+  const updateTest = useMutation({
+    mutationFn: (payload) =>
+      axios.put(`${BASE}/api/tests/${payload.id}`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tests"] }),
+  });
+
+  const deleteTest = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/tests/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tests"] }),
+  });
+
+  return {
+    tests,
+    testsLoading,
+    createTest,
+    updateTest,
+    deleteTest,
+  };
+};
+
+// ===== FILTERED QUERIES =====
+
+export const useSingleTestBySlug = (slug) => {
+  return useQuery({
+    queryKey: ["tests", "single", slug],
+    queryFn: () => fetchSingleTestBySlug(slug),
+    enabled: !!slug,
+  });
+};
+
+===== FILE: src/hooks/useDoctorAppointment.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+// ===== FETCH FUNCTIONS =====
+
+const fetchDoctorAppointments = async () => {
+  const res = await axios.get(`${BASE}/api/doctor-appointment`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchDoctorAppointmentByPatient = async () => {
+  const res = await axios.get(`${BASE}/api/doctor-appointment/patient`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchDoctorAppointmentsByDoctor = async () => {
+  const res = await axios.get(`${BASE}/api/doctor-appointment/doctor`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchAllDoctorAppointments = async () => {
+  const res = await axios.get(`${BASE}/api/doctor-appointment`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+export const useDoctorAppointment = () => {
+  const queryClient = useQueryClient();
+
+  const { data: appointments = [], isLoading: appointmentsLoading } = useQuery({
+    queryKey: ["doctor-appointment"],
+    queryFn: fetchDoctorAppointments,
+  });
+
+  const { data: doctorAppointmentByPatient } = useQuery({
+    queryKey: ["doctor-appointment"],
+    queryFn: fetchDoctorAppointmentByPatient,
+  });
+  const { data: allDoctorAppointment } = useQuery({
+    queryKey: ["doctor-appointment"],
+    queryFn: fetchAllDoctorAppointments,
+  });
+  const createAppointment = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/doctor-appointment`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["doctor-appointment"] }),
+  });
+
+  const updateAppointment = useMutation({
+    mutationFn: (payload) =>
+      axios.put(`${BASE}/api/doctor-appointment/${payload.id}`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["doctor-appointment"] }),
+  });
+
+  const deleteAppointment = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/doctor-appointment/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["doctor-appointment"] }),
+  });
+
+  return {
+    appointments,
+    doctorAppointmentByPatient,
+    allDoctorAppointment,
+    createAppointment,
+    updateAppointment,
+    deleteAppointment,
+  };
+};
+
+export const useDoctorAppointmentByDoctor = () => {
+  return useQuery({
+    queryKey: ["doctor-appointment"],
+    queryFn: fetchDoctorAppointmentsByDoctor,
+  });
+};
+
+// export const useDoctorAppointmentByPatient = () => {
+//   return useQuery({
+//     queryKey: ["doctor-appointment"],
+//     queryFn: fetchDoctorAppointmentByPatient
+//   });
+// };
+
+===== FILE: src/hooks/useCoupon.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+// ===== FETCH FUNCTIONS =====
+
+const fetchCoupons = async () => {
+  const res = await axios.get(`${BASE}/api/coupon`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+export const fetchSingleCoupon = async (coupon) => {
+  const res = await axios.get(`${BASE}/api/coupon/single/${coupon}`, {
+    withCredentials: true,
+  });
+  return res.data;
+};
+
+// ===== MAIN HOOK =====
+
+export const useCoupon = () => {
+  const queryClient = useQueryClient();
+
+  const { data: coupons = [], isLoading: couponsLoading } = useQuery({
+    queryKey: ["coupons"],
+    queryFn: fetchCoupons,
+  });
+
+  const createCoupon = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/coupon`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["coupons"] }),
+  });
+
+  const updateCoupon = useMutation({
+    mutationFn: (payload) =>
+      axios.put(`${BASE}/api/coupon/${payload.id}`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["coupons"] }),
+  });
+
+  const deleteCoupon = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/coupon/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["coupons"] }),
+  });
+
+  return {
+    coupons,
+    createCoupon,
+    deleteCoupon,
+    updateCoupon,
+  };
+};
+
+// ===== FILTERED QUERIES =====
+
+export const useSingleCoupon = (coupon) => {
+  return useQuery({
+    queryKey: ["coupons", "single", coupon],
+    queryFn: () => fetchSingleCoupon(coupon),
+    enabled: !!coupon,
+  });
+};
+
+===== FILE: src/hooks/useDoctorProfile.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
+import api from "@/lib/api";
+import { DEMO_MODE } from "@/lib/demoAuth";
+import { useProfile } from "@/hooks/useUser";
+import { useCategory } from "@/hooks/useCategory";
+
+const PROFILE_KEY = ["doctor-profile"];
+
+const useCategoryList = () =>
+  useQuery({
+    queryKey: ["doctor-categories"],
+    queryFn: async () => (await api.get("/v1/categories")).data.data,
+    retry: false,
+    retryOnMount: false,
+  });
+
+const toUiProfile = (doctor, categories) => {
+  const details = doctor.doctorProfile || {};
+  const staff = doctor.profile || {};
+  const match = categories.find((c) => c.name === staff.department);
+  const phone = doctor.phone || "";
+
+  return {
+    _id: doctor.id,
+    name: `${doctor.firstName} ${doctor.lastName}`,
+    email: doctor.email,
+    avatar: staff.profileImage || "",
+    phone,
+    address: "",
+    doctorInfo: {
+      phone,
+      address: "",
+      designation: staff.designation || "",
+      yearsOfExperience: details.experienceYears?.toString() ?? "",
+      education: details.qualification || "",
+      expertices: details.specialization || "",
+      intro: details.biography || "",
+      department: match ? match.parentId || match.id : "",
+      subDepartment: match?.parentId ? match.id : "",
+    },
+  };
+};
+
+const toRequestBody = (payload, current, categories) => {
+  const body = {};
+  const has = (key) => key in payload;
+  const text = (value) => String(value ?? "").trim() || null;
+
+  if (has("name")) {
+    const name = payload.name.trim().replace(/\s+/g, " ");
+    if (name !== current?.name) {
+      const [firstName, ...rest] = name.split(" ");
+      if (!rest.length) throw new Error("Please enter first and last name");
+      body.firstName = firstName;
+      body.lastName = rest.join(" "); 
+    }
+  }
+  if (has("phone")) body.phone = text(payload.phone);
+  if (has("avatar") && payload.avatar && payload.avatar !== current?.avatar) {
+    body.profileImage = payload.avatar;
+  }
+  if (has("designation")) body.designation = text(payload.designation);
+  if (has("education")) body.qualification = text(payload.education);
+  if (has("expertices")) body.specialization = text(payload.expertices);
+  if (has("intro")) body.biography = text(payload.intro);
+
+  if (has("yearsOfExperience")) {
+    const years = text(payload.yearsOfExperience);
+    if (years && !/^\d+$/.test(years)) {
+      throw new Error("Years of experience must be a whole number");
+    }
+    body.experienceYears = years ? Number(years) : null;
+  }
+
+  const categoryId = payload.subDepartment || payload.department;
+  const category = categories.find((c) => c.id === categoryId);
+  if (category) body.department = category.name;
+
+  return body;
+};
+
+const useRealDoctorProfile = () => {
+  const queryClient = useQueryClient();
+  const categoryQuery = useCategoryList();
+  const categories = categoryQuery.data || [];
+
+  const profileQuery = useQuery({
+    queryKey: PROFILE_KEY,
+    queryFn: async () => (await api.get("/v1/doctors/me")).data.data,
+    retry: false,
+    retryOnMount: false,
+  });
+
+  const profile = profileQuery.data
+    ? toUiProfile(profileQuery.data, categories)
+    : undefined;
+
+  const updateProfile = useMutation({
+    mutationFn: async (payload) =>
+      api.patch("/v1/doctors/me", toRequestBody(payload, profile, categories)),
+    onSuccess: (_, payload) => {
+      if (payload.address?.trim()) toast.error("Address is not saved yet");
+      return queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+    },
+    onError: (error) =>
+      toast.error(error.response?.data?.message || error.message),
+  });
+
+  return {
+    profile,
+    loading: profileQuery.isLoading || categoryQuery.isLoading,
+    failed: profileQuery.isError,
+    updateProfile,
+  };
+};
+
+const useRealDoctorCategories = () => {
+  const { data = [] } = useCategoryList();
+  return {
+    categories: data
+      .filter((c) => !c.parentId)
+      .map((c) => ({ _id: c.id, name: c.name })),
+    subcategories: data
+      .filter((c) => c.parentId)
+      .map((c) => ({ _id: c.id, name: c.name, category: { _id: c.parentId } })),
+  };
+};
+
+export const useDoctorProfile = DEMO_MODE ? useProfile : useRealDoctorProfile;
+export const useDoctorCategories = DEMO_MODE
+  ? useCategory
+  : useRealDoctorCategories;
+
+===== FILE: src/hooks/usePatientFiles.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import api from "@/lib/api";
+
+const URL_BASE = "/v1/patient-files";
+
+export const usePatientFiles = (kind) => {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["patient-files", kind] });
+  const onError = (error) => toast.error(error.response?.data?.message || "Something went wrong");
+
+  const list = useQuery({
+    queryKey: ["patient-files", kind],
+    queryFn: async () => (await api.get(`${URL_BASE}/mine?kind=${kind}`)).data.data,
+  });
+  const upload = useMutation({
+    mutationFn: (file) => {
+      const form = new FormData();
+      form.append("file", file);
+      return api.post(`${URL_BASE}/mine`, form);
+    },
+    onSuccess: () => {
+      toast.success("Document uploaded");
+      return refresh();
+    },
+    onError,
+  });
+  const remove = useMutation({
+    mutationFn: (id) => api.delete(`${URL_BASE}/mine/${id}`),
+    onSuccess: refresh,
+    onError,
+  });
+
+  return { ...list, files: list.data || [], upload: upload.mutate, remove: remove.mutate };
+};
+
+export const downloadPatientFile = async (id, name) => {
+  try {
+    const { data } = await api.get(`${URL_BASE}/${id}/download`, { responseType: "blob" });
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    toast.error("Could not download the file");
+  }
+};
+
+export const formatFileDate = (date) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+===== FILE: src/hooks/usePatientPortal.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+
+const APPOINTMENTS_KEY = ["patient-appointments"];
+
+const fetchData = async (url) => (await api.get(url)).data.data;
+
+export const usePatientAppointments = () => {
+  const queryClient = useQueryClient();
+  const list = useQuery({
+    queryKey: APPOINTMENTS_KEY,
+    queryFn: () => fetchData("/v1/patients/me/appointments"),
+  });
+
+  const cancelAppointment = useMutation({
+    mutationFn: (id) => api.patch(`/v1/patients/me/appointments/${id}/cancel`),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY }),
+  });
+
+  return {
+    appointments: list.data,
+    isLoading: list.isLoading,
+    isError: list.isError,
+    cancelAppointment,
+  };
+};
+
+export const usePatientPrescriptions = () =>
+  useQuery({
+    queryKey: ["patient-prescriptions"],
+    queryFn: () => fetchData("/v1/patients/me/prescriptions"),
+  });
+
+export const usePatientInvoices = () =>
+  useQuery({
+    queryKey: ["patient-invoices"],
+    queryFn: () => fetchData("/v1/patients/me/invoices"),
+  });
+
+export const usePatientMedicalRecords = () =>
+  useQuery({
+    queryKey: ["patient-medical-records"],
+    queryFn: () => fetchData("/v1/patients/me/medical-records"),
+  });
+
+===== FILE: src/hooks/usePrescriptions.js =====
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { DEMO_MODE } from "@/lib/demoAuth";
+import { useDoctorPatients } from "@/hooks/useDoctorPatients";
+import {
+  initialPrescriptions,
+  prescriptionPatients,
+} from "@/components/modules/dashboard/doctor/prescriptionsDemoData";
+
+const KEY = ["doctor-prescriptions"];
+const URL = "/v1/doctor/prescriptions";
+
+const useRealPrescriptions = () => {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: KEY });
+  const list = useQuery({
+    queryKey: KEY,
+    queryFn: async () => (await api.get(URL)).data.data,
+  });
+  const patients = useDoctorPatients();
+
+  const create = useMutation({
+    mutationFn: ({ patient, medication, dose, instructions }) =>
+      api.post(URL, { patientId: patient, medication, dose, instructions }),
+    onSuccess: refresh,
+  });
+  const update = useMutation({
+    mutationFn: ({ id, status }) => api.patch(`${URL}/${id}/status`, { status }),
+    onSettled: refresh,
+  });
+
+  return {
+    prescriptions: list.data || [],
+    patients: (patients.data || []).map((p) => ({
+      value: p.id,
+      label: p.age == null ? p.name : `${p.name} (${p.age})`,
+    })),
+    loading: list.isLoading,
+    failed: list.isError,
+    isCreating: create.isPending,
+    createPrescription: create.mutateAsync,
+    updateStatus: (id, status) => update.mutateAsync({ id, status }),
+  };
+};
+
+const useDemoPrescriptions = () => {
+  const [prescriptions, setPrescriptions] = useState(initialPrescriptions);
+
+  return {
+    prescriptions,
+    patients: prescriptionPatients,
+    loading: false,
+    failed: false,
+    isCreating: false,
+    createPrescription: async (values) =>
+      setPrescriptions((prev) => [
+        {
+          id: Date.now(),
+          issuedOn: new Date().toISOString().split("T")[0],
+          patient: values.patient,
+          medication: values.medication,
+          dose: values.dose,
+          instructions: values.instructions || "",
+          status: "active",
+        },
+        ...prev,
+      ]),
+    updateStatus: async (id, status) =>
+      setPrescriptions((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, status } : p)),
+      ),
+  };
+};
+
+export const usePrescriptions = DEMO_MODE
+  ? useDemoPrescriptions
+  : useRealPrescriptions;
+===== FILE: src/hooks/useDoctorSchedule.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+
+const QUERY_KEY = ["doctor-schedule"];
+
+const toSchedules = (res) => res.data.data.map(({ id, ...slot }) => ({ _id: id, ...slot }));
+
+export const useDoctorSchedule = () => {
+  const queryClient = useQueryClient();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: async () => toSchedules(await api.get("/v1/schedules/me")),
+  });
+
+  const updateSchedule = useMutation({
+    mutationFn: async (available) =>
+      toSchedules(await api.put("/v1/schedules/me", { available })),
+    onSuccess: (saved) => queryClient.setQueryData(QUERY_KEY, saved),
+  });
+
+  return { schedules: data, isLoading, isError, updateSchedule };
+};
+===== FILE: src/hooks/useDoctorQueue.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+
+const QUERY_KEY = ["doctor-queue"];
+const EMPTY_SUMMARY = { total: 0, waiting: 0, consulted: 0 };
+const TYPE_LABELS = {
+  in_person: "In person",
+  video_call: "Video call",
+  phone_call: "Phone call",
+};
+
+const formatTime = (time) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  const hour = String(hours % 12 || 12).padStart(2, "0");
+  const minute = String(minutes).padStart(2, "0");
+  return `${hour}:${minute} ${hours < 12 ? "AM" : "PM"}`;
+};
+
+const toQueueRow = (item) => ({
+  id: item.id,
+  time: formatTime(item.time),
+  patient: `${item.patient.firstName} ${item.patient.lastName}`,
+  reason: item.reason || "-",
+  type: TYPE_LABELS[item.type],
+  status: item.status.replace("_", "-"),
+});
+
+const fetchQueue = async () => {
+  const date = new Date().toLocaleDateString("en-CA");
+  const res = await api.get("/v1/appointments/doctor", { params: { date } });
+  return res.data.data;
+};
+
+export const useDoctorQueue = () => {
+  const queryClient = useQueryClient();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: fetchQueue,
+  });
+
+  const updateStatus = useMutation({
+    mutationFn: ({ id, status }) =>
+      api.patch(`/v1/appointments/${id}/status`, {
+        status: status.replace("-", "_"),
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+  });
+
+  const queue = (data?.items ?? [])
+    .filter((item) => item.status !== "cancelled")
+    .map(toQueueRow);
+
+  return {
+    queue,
+    summary: data?.summary ?? EMPTY_SUMMARY,
+    isLoading,
+    isError,
+    updateStatus,
+  };
+};
+
+const PAGE_TYPE_LABELS = {
+  in_person: "In Place",
+  video_call: "Video Call",
+  phone_call: "Phone Call",
+};
+
+const CLINIC_ADDRESS =
+  "Meanwhile Garden Medical Centre Westbourne Park 5 Elkstone Rd, London";
+
+const toAppointment = (item) => ({
+  id: item.id,
+  patientName: `${item.patient.firstName} ${item.patient.lastName}`,
+  day: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-GB", {
+    weekday: "long",
+  }),
+  from: formatTime(item.time),
+  type: PAGE_TYPE_LABELS[item.type],
+  status: item.status,
+  location: item.type === "in_person" ? CLINIC_ADDRESS : "",
+  notes: item.reason,
+  date: item.date,
+});
+
+const fetchAllMine = async () => {
+  const res = await api.get("/v1/appointments/doctor");
+  return res.data.data.items.map(toAppointment);
+};
+
+export const useDoctorAppointmentList = () => {
+  const queryClient = useQueryClient();
+  const {
+    data = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: [...QUERY_KEY, "all"],
+    queryFn: fetchAllMine,
+  });
+
+  const cancelAppointment = useMutation({
+    mutationFn: (id) =>
+      api.patch(`/v1/appointments/${id}/status`, { status: "cancelled" }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+  });
+
+  return { appointments: data, isLoading, isError, cancelAppointment };
+};
+
+===== FILE: src/hooks/useNews.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+// ===== FETCH FUNCTIONS =====
+
+const fetchNews = async () => {
+  const res = await axios.get(`${BASE}/api/news`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchNewsBySubCategory = async (id) => {
+  const res = await axios.get(`${BASE}/api/news/${id}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchSingleNewsBySlug = async (slug) => {
+  const res = await axios.get(`${BASE}/api/news/single/${slug}`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+export const useNews = () => {
+  const queryClient = useQueryClient();
+
+  const { data: news = [], isLoading: newsLoading } = useQuery({
+    queryKey: ["news"],
+    queryFn: fetchNews,
+  });
+
+  const createNews = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/news`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["news"] }),
+  });
+
+  const updateNews = useMutation({
+    mutationFn: (payload) =>
+      axios.put(`${BASE}/api/news/${payload.id}`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["news"] }),
+  });
+
+  const deleteNews = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/news/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["news"] }),
+  });
+
+  return {
+    news,
+    createNews,
+    updateNews,
+    deleteNews,
+  };
+};
+
+export const useNewsBySubCategory = (id) => {
+  return useQuery({
+    queryKey: ["news", "subcategory", id],
+    queryFn: () => fetchNewsBySubCategory(id),
+    enabled: !!id,
+  });
+};
+export const useSingleNewsBySlug = (slug) => {
+  return useQuery({
+    queryKey: ["news", "subcategory", slug],
+    queryFn: () => fetchSingleNewsBySlug(slug),
+    enabled: !!slug,
+  });
+};
+
+===== FILE: src/hooks/useAuth.js =====
+import { useAuthContext } from "@/providers/AuthProvider";
+
+export const useAuth = () => {
+  const {
+    user,
+    loading,
+    login,
+    demoLogin,
+    logout,
+    register,
+    verifyEmail,
+    sendResetPassword,
+    resetPassword,
+    getProfile,
+    sendContactEmail,
+  } = useAuthContext();
+
+  return {
+    user,
+    loading,
+    login,
+    demoLogin,
+    logout,
+    register,
+    verifyEmail,
+    sendResetPassword,
+    resetPassword,
+    getProfile,
+    sendContactEmail,
+  };
+};
+===== FILE: src/hooks/useTestBooking.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+const fetchBookableDates = async () => {
+  const res = await axios.get(`${BASE}/api/test-booking/dates`);
+  return res.data.data;
+};
+
+const fetchAvailableSlots = async (date) => {
+  const res = await axios.get(`${BASE}/api/test-booking/slots`, {
+    params: { date },
+  });
+  return res.data.data;
+};
+
+export const useBookableDates = () =>
+  useQuery({
+    queryKey: ["test-booking", "dates"],
+    queryFn: fetchBookableDates,
+    staleTime: 5 * 60 * 1000,
+  });
+
+export const useAvailableSlots = (date) =>
+  useQuery({
+    queryKey: ["test-booking", "slots", date],
+    queryFn: () => fetchAvailableSlots(date),
+    enabled: !!date,
+  });
+
+export const useCreateTestBooking = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload) => {
+      const res = await axios.post(`${BASE}/api/test-booking`, payload);
+      return res.data.data;
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["test-booking", "slots"] }),
+  });
+};
+
+===== FILE: src/hooks/useDoctorPatients.js =====
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+
+const QUERY_KEY = ["doctor-patients"];
+
+export const useDoctorPatients = () =>
+  useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: async () => (await api.get("/v1/doctor/patients")).data.data,
+  });
+
+export const useUpdatePatientRecord = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ patientId, condition, notes }) =>
+      api.patch(`/v1/doctor/patients/${patientId}`, { condition, notes }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+  });
+};
+===== FILE: src/hooks/useCategory.js =====
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+const BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+// ===== FETCH FUNCTIONS =====
+
+const fetchCategories = async () => {
+  const res = await axios.get(`${BASE}/api/category`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+const fetchSubcategories = async () => {
+  const res = await axios.get(`${BASE}/api/category/subcategory`, {
+    withCredentials: true,
+  });
+  return res.data.data;
+};
+
+// ===== HOOK =====
+
+export const useCategory = () => {
+  const queryClient = useQueryClient();
+
+  // ⭐ Queries
+
+  const { data: categories = [], isLoading: catLoading } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const { data: subcategories = [], isLoading: subLoading } = useQuery({
+    queryKey: ["subcategories"],
+    queryFn: fetchSubcategories,
+  });
+
+  // ⭐ Mutations
+
+  const createCategory = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/category`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["categories"] }),
+  });
+
+  const createSubcategory = useMutation({
+    mutationFn: (payload) =>
+      axios.post(`${BASE}/api/category/subcategory`, payload, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["subcategories"] }),
+  });
+
+  const updateCategory = useMutation({
+    mutationFn: ({ id, name, description, thumbnail }) =>
+      axios.put(
+        `${BASE}/api/category/${id}`,
+        { name, description, thumbnail },
+        { withCredentials: true },
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["categories"] }),
+  });
+
+  const updateSubCategory = useMutation({
+    mutationFn: ({ id, name, category }) =>
+      axios.put(
+        `${BASE}/api/category/subcategory/${id}`,
+        { name, category },
+        { withCredentials: true },
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["subcategories"] }),
+  });
+
+  const deleteCategory = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/category/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["categories"] }),
+  });
+
+  const deleteSubCategory = useMutation({
+    mutationFn: (id) =>
+      axios.delete(`${BASE}/api/category/subcategory/${id}`, {
+        withCredentials: true,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["subcategories"] }),
+  });
+
+  return {
+    categories,
+    subcategories,
+    catLoading,
+    subLoading,
+
+    createCategory,
+    createSubcategory,
+    updateCategory,
+    updateSubCategory,
+    deleteCategory,
+    deleteSubCategory,
+  };
+};
